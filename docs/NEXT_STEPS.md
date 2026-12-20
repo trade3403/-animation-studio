@@ -159,3 +159,21 @@ Start Daily English course data foundation. Do not build IELTS-only flows.
 - Render frame-varying airport preview with existing audio/subtitles.
 - Add tests that both character mouth paths change across active speaker frames, inactive character remains neutral, frame count/timebase matches audio, and MP4 decodes.
 - Report this as approximate amplitude-driven mouth animation, not accurate phoneme sync.
+
+
+## Accepted SVG mouth animation — 2026-12-21
+
+- PR #9 merged at bfa65eaf32ef2d46da253f8386409f99ea3257d8.
+- CI run 50671701433 passed.
+- Actual MP4: 20.551s, 1920x1080, 25fps, H.264/AAC, 534,121 bytes.
+- Frame count: 514; mouth-open frames: 272.
+- Artifact ID: 17384885774.
+- Mouth motion is RMS amplitude-driven open/closed approximation, not phoneme/viseme lip sync.
+
+## Next PR: expressive character timing
+
+- Derive blink events and expression states from deterministic scene cues (not random frame flicker).
+- Keep the speaking character mouth animation and inactive speaker neutral.
+- Add timed gesture cues per dialogue line (small nod / hand gesture only where appropriate).
+- Render a short airport sample and verify frame count, event boundaries, role isolation, video decode.
+- Visual acceptance remains a separate manual review; do not equate successful encoding with good animation.
