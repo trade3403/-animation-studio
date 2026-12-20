@@ -194,3 +194,22 @@ Start Daily English course data foundation. Do not build IELTS-only flows.
 - Keep mouth-envelope animation and speaker role isolation intact.
 - Add deterministic tests for eye-state frame changes, head-angle bounds, neutral reset, event target isolation and output frame count.
 - Render MP4 and verify 1080p/25fps/H.264/AAC/full decode; visual review remains separate.
+
+
+## Accepted SVG expressive animation — 2026-12-21
+
+- PR #12 merged at 8589065dbd9a354b406c7f719b4a61a75cf57e1b.
+- CI run 50677626073 passed.
+- Actual MP4: 20.250s, 1920x1080, 25fps, H.264/AAC, 543,617 bytes.
+- 507 frames; 275 mouth-open frames; 6 blink events; 8 nod events.
+- Artifact ID: 17387440071.
+- Mouth animation remains RMS approximation, not phoneme lip sync.
+
+## Next PR: speaker-timed arm and hand gestures
+
+- Add deterministic gesture cue metadata for each speaker turn: neutral, small hand gesture, passport presentation.
+- Keep gestures within the active dialogue cue interval and clamp arm rotations to safe bounds.
+- Integrate cues into SVG arm/hand groups for airport scene; inactive character remains neutral.
+- Add unit checks for cue ordering, role isolation, rotation bounds and gesture duration.
+- Render airport MP4; verify media streams, duration, decode and artifact.
+- Treat body gesture quality as pending visual review.
