@@ -37,7 +37,7 @@ def stamp(t):
  return f"{h:02}:{m:02}:{s:02},{ms:03}"
 with (out/"subtitles.srt").open("w",encoding="utf-8") as f:
  for i,(start,end,en,zh,role) in enumerate(timeline,1):
-  f.write(f"{i}\\n{stamp(start)} --> {stamp(end)}\\n{en}\\n{zh}\\n\\n")
+  f.write(f"{i}\n{stamp(start)} --> {stamp(end)}\n{en}\n{zh}\n\n")
 report={"lesson_id":lesson["id"],"locale":a.locale,"dialogue_lines":len(lines),"duration_seconds":round(len(audio)/rate,3),"audio_bytes":(out/"dialogue.wav").stat().st_size,"audio_sha256":hashlib.sha256((out/"dialogue.wav").read_bytes()).hexdigest(),"subtitle_lines":len(timeline),"status":"passed"}
 (out/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
 print(json.dumps(report,ensure_ascii=False))
