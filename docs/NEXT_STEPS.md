@@ -68,3 +68,20 @@ Start Daily English course data foundation. Do not build IELTS-only flows.
 - Validate required speaker voices, translation completeness, output MP4 streams and duration.
 - First render target: airport A1 lesson; do not claim restaurant/hotel videos until rendered and verified.
 - Keep animation artwork and renderer versions backward compatible.
+
+
+## Accepted Daily English audio pipeline — 2026-12-21
+
+- PR #4 merged at 820edf643adaa6059441babd92a00c08cbe9205d.
+- CI run 50650795898 passed.
+- Actual output: airport A1 zh-CN; 8 dialogue lines; 8 subtitle lines; 20.54s WAV; 905,852 bytes.
+- Audio SHA256: 7dacaec014e55510f6588d12cf9e4645d5ca7667ed53c239b3e4ddda5cb105c4.
+- Artifact ID: 17374869863.
+
+## Next PR: JSON-driven animated MP4 composition
+
+- Read lesson ID, locale, audio WAV and SRT from the validated course pipeline.
+- Render an airport A1 MP4 using the existing approved SVG scene/motion renderer.
+- Keep English dialogue canonical and locale subtitle strings data-driven.
+- Add automated checks: H.264/AAC streams, 1920x1080, 25fps, audio duration alignment, subtitle line count and full decode.
+- Do not claim visual quality acceptance based only on successful encoding.
