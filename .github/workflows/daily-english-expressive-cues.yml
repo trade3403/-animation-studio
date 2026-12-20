@@ -1,0 +1,39 @@
+name: Daily English expressive cue validation
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/build_expressive_cues.py'
+      - 'tests/fixtures/speaker-cues-sample.json'
+      - '.github/workflows/daily-english-expressive-cues.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/build_expressive_cues.py'
+      - 'tests/fixtures/speaker-cues-sample.json'
+      - '.github/workflows/daily-english-expressive-cues.yml'
+permissions:
+  contents: read
+jobs:
+  validate-expressive-cues:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/build_expressive_cues.py --cues tests/fixtures/speaker-cues-sample.json --out /tmp/expressive.json
+      - name: Assert blink and nod event contracts
+        run: |
+          python - <<'PY'
+          import json
+          d=json.load(open("/tmp/expressive.json"))
+          e=d["events"]
+          assert any(x["type"]=="blink" for x in e)
+          assert any(x["type"]=="gesture" and x["state"]=="small_nod" for x in e)
+          assert all(x["end"]>x["start"] for x in e)
+          assert all(x["target"] in ("staff","traveler") for x in e)
+          assert e==sorted(e,key=lambda x:(x["start"],x["type"]))
+          assert all(x["end"]<=d["duration"]+0.15 for x in e)
+          print(f"PASS: {len(e)} ordered blink/expression/gesture events")
+          PY
