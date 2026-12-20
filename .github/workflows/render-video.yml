@@ -1,0 +1,29 @@
+name: P0 video smoke test
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: p0-render-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install CPU rendering dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg espeak-ng fonts-dejavu-core
+          python -m pip install Pillow==11.3.0
+      - name: Render and verify
+        run: python scripts/render_smoke.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: airport-smoke-test
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 7
