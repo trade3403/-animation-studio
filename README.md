@@ -47,3 +47,13 @@ Daily English initial scope:
 - Validator output: airport (8 dialogue lines, 5 vocabulary, 2 quiz), restaurant (6/5/2), hotel (6/5/2); manifest contains 3 unique lessons.
 - The initial PR run failed because the feature branch did not contain the shared schema and airport lesson; both prerequisites were added to the same PR. The latest run passed.
 - Next: connect validated lesson JSON to the video renderer, starting with the airport lesson and generated audio/subtitle timeline.
+
+
+## Daily English JSON-to-audio pipeline accepted
+
+- PR #4 merged: 820edf643adaa6059441babd92a00c08cbe9205d.
+- CI run 50650795898: success.
+- Airport A1 / zh-CN output: 8 dialogue lines, 8 subtitle lines, 20.54 seconds audio, 905,852-byte WAV.
+- Audio SHA256: 7dacaec014e55510f6588d12cf9e4645d5ca7667ed53c239b3e4ddda5cb105c4.
+- Artifact: daily-english-airport-a1-audio, ID 17374869863.
+- Next: compose the validated lesson audio/subtitle output with the existing airport animation scene to produce a lesson-driven MP4; verify duration, audio stream, subtitle coverage and decode.
