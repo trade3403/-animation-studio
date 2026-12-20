@@ -80,3 +80,15 @@ Daily English initial scope:
 - Artifact: daily-english-airport-speaker-cues, ID 17381455071.
 - This milestone generates deterministic per-dialogue speaker, timing, camera-focus and speaking-gesture metadata. It does not yet animate character bodies per line.
 - Next: apply cue timeline to the existing airport scene renderer, with timed speaker focus and character visual state changes; render and verify an updated MP4.
+
+
+## Speaker-synchronized Daily English airport video accepted
+
+- PR #7 merged: c5927f560ca7c1c9c9840083ae4e1742ff9ae309.
+- CI run 50665785848: success.
+- Actual airport A1 zh-CN video: 20.36s, 1920x1080, 25fps, H.264/AAC, 551,862 bytes.
+- Dialogue/subtitle/speaker cue coverage: 8 / 8 / 8.
+- MP4 SHA256: 68652fc1ce3aeb971be5bf9e5a17ecb61d402c1b5095689c7cf443cc35a1290e.
+- Artifact ID: 17382033280.
+- Limitation: timed speaker labels are synchronized, but character bodies do not yet perform line-specific gestures and no true camera cuts are implemented.
+- Next: derive per-speaker mouth-open/closed timing from the generated speech audio envelope, label it as amplitude-driven approximation (not phoneme lip-sync), and validate timing against dialogue cues.
