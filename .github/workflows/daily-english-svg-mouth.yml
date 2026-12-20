@@ -7,6 +7,7 @@ on:
       - 'scripts/render_lesson_audio.py'
       - 'scripts/build_speaker_cues.py'
       - 'scripts/build_mouth_envelope.py'
+      - 'scripts/build_expressive_cues.py'
       - 'lessons/daily-english/**'
       - 'assets/scenes/airport-v6.svg'
       - '.github/workflows/daily-english-svg-mouth.yml'
