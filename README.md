@@ -146,3 +146,15 @@ Daily English initial scope:
 - Artifact: daily-english-arm-gesture-cues, ID 17387778875.
 - Scope: gesture cue metadata only; SVG arm deformation and rendered prop handoff are not yet implemented.
 - Next: apply the cue timeline to the airport SVG arm groups and render a passport handoff preview.
+
+
+## Airport arm gesture video accepted
+
+- PR #14 merged: 9a500810b0d8b95865f4267da043fe7fd14a6dab.
+- CI run 50686419342: success after fixing audio-shortest truncation by padding audio and enforcing target duration/frame count.
+- Airport A1 zh-CN MP4: 20.6s, 1920x1080, 25fps, H.264/AAC, 574,837 bytes.
+- Rendered frames: 515; arm gesture events: 8; passport presentation events: 2.
+- MP4 SHA256: 0b2aa89ba625bdf9a3d1f31fe8eb89660f57ad01f8bcb70a9ab9a283b3757dc7.
+- Artifact ID: 17389649634.
+- Limitation: procedural arm rotation and staff receiving-hand reveal only; no finger-level grip or physically simulated passport ownership transfer. Visual acceptance pending.
+- Next: improve prop handoff state and finger/grip visual cues, then inspect actual rendered frames.
