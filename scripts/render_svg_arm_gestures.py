@@ -38,11 +38,12 @@ for i in range(total):
  cairosvg.svg2png(bytestring=ET.tostring(root),write_to=str(frames/f"frame-{i:06}.png"),output_width=1920,output_height=1080)
 audio=out/"audio/dialogue.wav";srt=out/"audio/subtitles.srt";video=out/"daily-english-airport-arm.mp4"
 subtitle=str(srt.resolve()).replace(":","\\:")
-subprocess.run(["ffmpeg","-y","-framerate","25","-i",str(frames/"frame-%06d.png"),"-i",str(audio),"-vf","subtitles='"+subtitle+"'","-c:v","libx264","-preset","fast","-pix_fmt","yuv420p","-c:a","aac","-shortest","-movflags","+faststart",str(video)],check=True)
+subprocess.run(["ffmpeg","-y","-framerate","25","-i",str(frames/"frame-%06d.png"),"-i",str(audio),"-vf","subtitles='"+subtitle+"'","-c:v","libx264","-preset","fast","-pix_fmt","yuv420p","-af","apad","-t",str(total/fps),"-c:a","aac","-movflags","+faststart",str(video)],check=True)
 probe=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-show_format","-of","json",str(video)]))
 v=next(x for x in probe["streams"] if x["codec_type"]=="video");aud=next(x for x in probe["streams"] if x["codec_type"]=="audio")
 assert (v["width"],v["height"],v["r_frame_rate"],v["codec_name"],aud["codec_name"])==(1920,1080,"25/1","h264","aac")
 subprocess.run(["ffmpeg","-v","error","-i",str(video),"-f","null","-"],check=True)
-assert total==round(float(probe["format"]["duration"])*fps)
+assert int(v.get("nb_frames",0))==total
+assert abs(float(probe["format"]["duration"])-total/fps)<=1/fps
 report={"lesson_id":a.lesson,"locale":a.locale,"frames":total,"gesture_events":len(cues),"passport_events":sum(e["gesture"]=="passport_present" for e in cues),"duration_seconds":float(probe["format"]["duration"]),"resolution":"1920x1080","fps":25,"video_codec":"h264","audio_codec":"aac","bytes":video.stat().st_size,"sha256":hashlib.sha256(video.read_bytes()).hexdigest(),"status":"passed","limitations":["Procedural arm rotation and staff hand reveal; no finger-level grip or physically simulated passport transfer. Visual acceptance pending."]}
 (out/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2));print(json.dumps(report,ensure_ascii=False))
