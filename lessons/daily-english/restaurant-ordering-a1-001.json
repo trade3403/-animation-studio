@@ -1,0 +1,20 @@
+{
+"schema_version":"1.0","id":"restaurant-ordering-a1-001","track":"daily-english","level":"A1","title":"Ordering at a Restaurant","scenario":"A guest orders a meal and asks for the bill.",
+"dialogue":[
+{"id":"d1","speaker":"server","text":"Good evening. Are you ready to order?","translation_key":"d1"},
+{"id":"d2","speaker":"guest","text":"Yes, I'd like the chicken, please.","translation_key":"d2"},
+{"id":"d3","speaker":"server","text":"Would you like something to drink?","translation_key":"d3"},
+{"id":"d4","speaker":"guest","text":"Water, please.","translation_key":"d4"},
+{"id":"d5","speaker":"server","text":"Would you like anything else?","translation_key":"d5"},
+{"id":"d6","speaker":"guest","text":"No, thank you. Could I have the bill, please?","translation_key":"d6"}],
+"vocabulary":[
+{"term":"order","part_of_speech":"verb","meaning_key":"order","example":"Are you ready to order?"},
+{"term":"menu","part_of_speech":"noun","meaning_key":"menu","example":"Could I see the menu, please?"},
+{"term":"drink","part_of_speech":"noun","meaning_key":"drink","example":"Would you like a drink?"},
+{"term":"bill","part_of_speech":"noun","meaning_key":"bill","example":"Could I have the bill, please?"},
+{"term":"I'd like","part_of_speech":"polite expression","meaning_key":"id_like","example":"I'd like the chicken, please."}],
+"quiz":[
+{"question":"What do you ask for when you want to pay?","options":["The menu","The bill","A table"],"answer":1},
+{"question":"Which phrase is a polite way to choose food?","options":["I'd like the chicken","Give chicken","Chicken now"],"answer":0}],
+"locales":{"zh-CN":{"name":"简体中文","translations":{"d1":"晚上好。您准备好点餐了吗？","d2":"是的，请给我鸡肉。","d3":"您想喝点什么吗？","d4":"请给我水。","d5":"您还需要别的吗？","d6":"不用了，谢谢。请问可以给我账单吗？","order":"点餐；订购","menu":"菜单","drink":"饮料","bill":"账单","id_like":"我想要……"}}}
+}
