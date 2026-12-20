@@ -1,0 +1,5 @@
+[
+{"dialogue_id":"d1","speaker":"staff","start":0.0,"end":1.8,"camera_focus":"staff","gesture":"speaking"},
+{"dialogue_id":"d2","speaker":"traveler","start":2.0,"end":3.0,"camera_focus":"traveler","gesture":"speaking"},
+{"dialogue_id":"d3","speaker":"staff","start":3.2,"end":5.0,"camera_focus":"staff","gesture":"speaking"}
+]
