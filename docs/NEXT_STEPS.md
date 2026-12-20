@@ -141,3 +141,21 @@ Start Daily English course data foundation. Do not build IELTS-only flows.
 - Explicitly describe as amplitude-driven approximation, not phoneme/viseme lip sync.
 - Add deterministic tests for envelope bounds, cue clipping, speaker isolation and frame count.
 - Preserve renderer and existing course output; do not claim visual acceptance until a rendered preview is reviewed.
+
+
+## Accepted mouth-envelope metadata — 2026-12-21
+
+- PR #8 merged at 761c6d051fa36785259c86826ae7509813024dc3.
+- CI run 50668808203 passed.
+- Actual output: 259 ordered 80ms frames; 146 mouth-open frames; 8 speaker cues.
+- Artifact ID: 17382822871.
+- Method is RMS/amplitude threshold approximation, not phoneme/viseme lip sync.
+
+## Next PR: apply mouth states to SVG characters
+
+- Read generated mouth-envelope frame metadata and speaker cues.
+- Update the matching SVG character mouth path per frame (open/closed variants).
+- Keep inactive speaker mouth in neutral state.
+- Render frame-varying airport preview with existing audio/subtitles.
+- Add tests that both character mouth paths change across active speaker frames, inactive character remains neutral, frame count/timebase matches audio, and MP4 decodes.
+- Report this as approximate amplitude-driven mouth animation, not accurate phoneme sync.
