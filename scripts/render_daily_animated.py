@@ -15,7 +15,12 @@ report=json.loads((out/"audio/report.json").read_text())
 duration=report["duration_seconds"]
 audio=out/"audio/dialogue.wav"
 video=out/"daily-english-airport-a1.mp4"
-subprocess.run(["ffmpeg","-y","-loop","1","-framerate","25","-i",str(out/"scene.png"),"-i",str(audio),"-vf",f"zoompan=z='min(zoom+0.0004,1.06)':d=1:s=1920x1080:fps=25,subtitles={out/'audio/subtitles.srt'}","-t",str(duration),"-c:v","libx264","-preset","fast","-pix_fmt","yuv420p","-c:a","aac","-shortest","-movflags","+faststart",str(video)],check=True)
+subtitle=out/"audio/subtitles.srt"
+if not subtitle.is_file() or subtitle.stat().st_size == 0:
+    raise SystemExit("missing or empty subtitle file: " + str(subtitle))
+subtitle_path=str(subtitle.resolve()).replace(chr(92),chr(92)*2).replace(":",chr(92)+":")
+vf="zoompan=z='min(zoom+0.0004,1.06)':d=1:s=1920x1080:fps=25,subtitles='" + subtitle_path + "'"
+subprocess.run(["ffmpeg","-y","-loop","1","-framerate","25","-i",str(out/"scene.png"),"-i",str(audio),"-vf",vf,"-t",str(duration),"-c:v","libx264","-preset","fast","-pix_fmt","yuv420p","-c:a","aac","-shortest","-movflags","+faststart",str(video)],check=True)
 probe=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-show_format","-of","json",str(video)]))
 v=next(x for x in probe["streams"] if x["codec_type"]=="video")
 aud=next(x for x in probe["streams"] if x["codec_type"]=="audio")
