@@ -1,0 +1,67 @@
+name: Daily English passport handoff
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/build_passport_handoff.py'
+      - 'scripts/build_arm_gesture_cues.py'
+      - 'scripts/build_speaker_cues.py'
+      - 'scripts/render_lesson_audio.py'
+      - 'lessons/daily-english/**'
+      - '.github/workflows/daily-english-passport-handoff.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/build_passport_handoff.py'
+      - 'scripts/build_arm_gesture_cues.py'
+      - 'scripts/build_speaker_cues.py'
+      - 'scripts/render_lesson_audio.py'
+      - 'lessons/daily-english/**'
+      - '.github/workflows/daily-english-passport-handoff.yml'
+permissions:
+  contents: read
+jobs:
+  validate-passport-handoff:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Piper voices
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          pip install piper-tts==1.3.0
+          mkdir -p models
+          for voice in lessac amy; do
+            base="https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/$voice/medium"
+            curl --fail --location --retry 3 "$base/en_US-$voice-medium.onnx" -o "models/en_US-$voice-medium.onnx"
+            curl --fail --location --retry 3 "$base/en_US-$voice-medium.onnx.json" -o "models/en_US-$voice-medium.onnx.json"
+          done
+      - name: Build lesson timing and handoff states
+        run: |
+          python scripts/render_lesson_audio.py --lesson lessons/daily-english/airport-check-in-a1-001.json --locale zh-CN --out artifacts/audio
+          python scripts/build_speaker_cues.py lessons/daily-english/airport-check-in-a1-001.json artifacts/audio/subtitles.srt artifacts/speaker-cues.json
+          python scripts/build_arm_gesture_cues.py --cues artifacts/speaker-cues.json --out artifacts/arm-cues.json
+          python scripts/build_passport_handoff.py --cues artifacts/arm-cues.json --fps 25 --out artifacts/passport-states.json
+      - name: Validate exclusive ownership and grip transitions
+        run: |
+          python - <<'PY'
+          import json
+          d=json.load(open("artifacts/passport-states.json"))
+          f=d["frames"]
+          assert f and d["handoff_events"] >= 1
+          assert all(x["owner"] in ("traveler","in_transfer","staff") for x in f)
+          assert all(x["grip"] in ("traveler","both","staff") for x in f)
+          assert all(x["frame"] == i for i,x in enumerate(f))
+          assert all(x["passport_visible"] for x in f)
+          assert any(x["owner"]=="in_transfer" for x in f)
+          print(f"PASS: {len(f)} frames, exclusive prop ownership states and grip transitions")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daily-english-passport-handoff-states
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 7
