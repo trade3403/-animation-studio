@@ -38,3 +38,12 @@ Daily English initial scope:
 - Validator output: PASS airport-check-in-a1-001: 8 dialogue lines, 5 words, 2 quiz questions.
 - Added versioned lesson schema, first A1 airport check-in lesson, translation coverage checks and quiz answer-index checks.
 - Next milestone: expand the A1–A2 daily English pilot with restaurant and hotel scenarios, then connect validated lesson JSON to the animation renderer.
+
+
+## Daily English A1 scenario catalog accepted
+
+- PR #3 merged: 69a62504344373fa9f000e9f4279851301986c16.
+- CI run 50647632051: success.
+- Validator output: airport (8 dialogue lines, 5 vocabulary, 2 quiz), restaurant (6/5/2), hotel (6/5/2); manifest contains 3 unique lessons.
+- The initial PR run failed because the feature branch did not contain the shared schema and airport lesson; both prerequisites were added to the same PR. The latest run passed.
+- Next: connect validated lesson JSON to the video renderer, starting with the airport lesson and generated audio/subtitle timeline.
