@@ -29,3 +29,12 @@ Daily English initial scope:
 - Successful PR: merge only after checking its real CI result; update progress and handoff documents.
 - Report actual commit, run ID, job result and artifact measurements. Never invent results.
 - Hosted runners are for development validation; evaluate dedicated runners for sustained production rendering.
+
+
+## Daily English content foundation — accepted
+
+- PR #2 merged; merge commit: 478420f1007aeaf9845ba1a1e61560f51c6c5bb2.
+- CI run 50631277156: success.
+- Validator output: PASS airport-check-in-a1-001: 8 dialogue lines, 5 words, 2 quiz questions.
+- Added versioned lesson schema, first A1 airport check-in lesson, translation coverage checks and quiz answer-index checks.
+- Next milestone: expand the A1–A2 daily English pilot with restaurant and hotel scenarios, then connect validated lesson JSON to the animation renderer.
