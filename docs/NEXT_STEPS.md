@@ -85,3 +85,22 @@ Start Daily English course data foundation. Do not build IELTS-only flows.
 - Keep English dialogue canonical and locale subtitle strings data-driven.
 - Add automated checks: H.264/AAC streams, 1920x1080, 25fps, audio duration alignment, subtitle line count and full decode.
 - Do not claim visual quality acceptance based only on successful encoding.
+
+
+## Accepted first Daily English animated MP4 — 2026-12-21
+
+- PR #5 merged at 3f9c2fce09a43ed4e45d4656ec1590806a515cc2.
+- CI run 50659700517 succeeded; audio regression run 50659700497 succeeded.
+- Actual airport A1 zh-CN MP4: 20.714 seconds, 1920x1080, 25fps, H.264/AAC, 532,181 bytes.
+- 8 English dialogue lines and 8 bilingual subtitle entries verified.
+- Artifact ID 17379257584.
+- The SRT bug was fixed at source: subtitle records now contain actual line breaks. Absolute subtitle path is used by FFmpeg.
+- Visual limitation: one still SVG scene with gentle camera movement; no line-by-line character action synchronization yet.
+
+## Next PR: speaker-aware scene timing
+
+- Parse lesson dialogue and generated audio timeline.
+- Add per-line scene cues: active speaker, camera focus and simple character idle/speaking gestures.
+- Keep subtitles and voice aligned to the same dialogue timestamps.
+- Add deterministic tests for cue count, speaker mapping, timestamps and no-overlap/monotonic timing.
+- Render airport A1 sample MP4 and verify streams, duration, decode and cue coverage.
