@@ -230,3 +230,22 @@ Start Daily English course data foundation. Do not build IELTS-only flows.
 - Add a passport prop state transition between traveler and staff during the relevant cue.
 - Verify no cue overlap, no out-of-range transforms and visible frame differences at cue start/end.
 - Render MP4 and check 1080p/25fps/H.264/AAC/full decode; visual review remains separate.
+
+
+## Accepted airport arm gesture video — 2026-12-21
+
+- PR #14 merged at 9a500810b0d8b95865f4267da043fe7fd14a6dab.
+- CI run 50686419342 passed after correcting audio/video duration truncation.
+- Actual MP4: 20.6s, 1920x1080, 25fps, H.264/AAC, 574,837 bytes.
+- 515 frames; 8 arm gesture events; 2 passport presentation events.
+- Artifact ID: 17389649634.
+- Limitation: arm rotation and staff hand reveal only; no finger grip or physical passport transfer.
+
+## Next PR: passport prop handoff and grip cues
+
+- Define prop ownership states: traveler-held, in-transfer, staff-held.
+- Align ownership transitions to the existing passport presentation cue interval.
+- Add finger/grip visual cues for both characters and hide/reveal the passport consistently.
+- Validate exactly one owner at each frame, no ownership gaps/overlap, bounded hand/arm transforms and timeline ordering.
+- Render airport MP4 and verify H.264/AAC, 1080p, 25fps, duration, decode and artifact.
+- Visual review remains separate; avoid claiming realistic hand interaction until reviewed.
