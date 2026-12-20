@@ -6,6 +6,12 @@ on:
       - 'assets/scenes/airport-v6.svg'
       - 'scripts/render_v8.py'
       - '.github/workflows/render-v8.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'assets/scenes/airport-v6.svg'
+      - 'scripts/render_v8.py'
+      - '.github/workflows/render-v8.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,7 +21,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v8
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: |
