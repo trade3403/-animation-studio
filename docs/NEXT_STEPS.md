@@ -249,3 +249,21 @@ Start Daily English course data foundation. Do not build IELTS-only flows.
 - Validate exactly one owner at each frame, no ownership gaps/overlap, bounded hand/arm transforms and timeline ordering.
 - Render airport MP4 and verify H.264/AAC, 1080p, 25fps, duration, decode and artifact.
 - Visual review remains separate; avoid claiming realistic hand interaction until reviewed.
+
+
+## Accepted passport handoff states — 2026-12-21
+
+- PR #15 merged at fc9cc06730d08458588fdd4e89bcfb00b1943dc3.
+- CI run 50689437102 passed.
+- Actual output: 494 contiguous frame states and 2 handoff cues; exclusive ownership/grip validation passed.
+- Artifact ID: 17392225495.
+- Current scope is state metadata only, not rendered finger contact or visible prop travel.
+
+## Next PR: render visible passport transfer
+
+- Read frame-level passport ownership states.
+- Move passport between traveler hand and staff receiving hand across the in-transfer phase.
+- Draw restrained finger/grip cues and hide duplicate prop copies.
+- Validate exactly one visible passport per frame and expected position progression.
+- Render airport MP4 and verify H.264/AAC, 1080p, 25fps, frame count, duration and full decode.
+- Visual realism remains pending manual review.
