@@ -177,3 +177,20 @@ Start Daily English course data foundation. Do not build IELTS-only flows.
 - Add timed gesture cues per dialogue line (small nod / hand gesture only where appropriate).
 - Render a short airport sample and verify frame count, event boundaries, role isolation, video decode.
 - Visual acceptance remains a separate manual review; do not equate successful encoding with good animation.
+
+
+## Accepted expressive cue metadata — 2026-12-21
+
+- PR #10 merged at 45de8f996289b67351d217a2e5cf74719e5512bb.
+- CI run 50674673661 passed.
+- Actual result: 8 ordered blink/expression/gesture events for 3 dialogue turns.
+- Workflow validated metadata only; no video artifact or visual acceptance was produced.
+
+## Next PR: apply expressive cues to SVG animation
+
+- Consume generated expressive cue JSON in frame renderer.
+- Apply blink cues to active character eye groups.
+- Apply small nod cues as a bounded head rotation; reset to neutral outside event interval.
+- Keep mouth-envelope animation and speaker role isolation intact.
+- Add deterministic tests for eye-state frame changes, head-angle bounds, neutral reset, event target isolation and output frame count.
+- Render MP4 and verify 1080p/25fps/H.264/AAC/full decode; visual review remains separate.
