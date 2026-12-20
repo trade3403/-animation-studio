@@ -1,0 +1,54 @@
+name: Daily English visible passport transfer
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/render_passport_handoff_video.py'
+      - 'scripts/build_passport_handoff.py'
+      - 'scripts/build_arm_gesture_cues.py'
+      - 'scripts/build_speaker_cues.py'
+      - 'scripts/render_lesson_audio.py'
+      - 'lessons/daily-english/**'
+      - 'assets/scenes/airport-v6.svg'
+      - '.github/workflows/daily-english-visible-passport.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/render_passport_handoff_video.py'
+      - 'scripts/build_passport_handoff.py'
+      - 'scripts/build_arm_gesture_cues.py'
+      - 'scripts/build_speaker_cues.py'
+      - 'scripts/render_lesson_audio.py'
+      - 'lessons/daily-english/**'
+      - 'assets/scenes/airport-v6.svg'
+      - '.github/workflows/daily-english-visible-passport.yml'
+permissions:
+  contents: read
+jobs:
+  render-passport-video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies and Piper voices
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg fonts-noto-cjk fonts-dejavu-core
+          pip install piper-tts==1.3.0 CairoSVG==2.7.1
+          mkdir -p models
+          for voice in lessac amy; do
+            base="https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/$voice/medium"
+            curl --fail --location --retry 3 "$base/en_US-$voice-medium.onnx" -o "models/en_US-$voice-medium.onnx"
+            curl --fail --location --retry 3 "$base/en_US-$voice-medium.onnx.json" -o "models/en_US-$voice-medium.onnx.json"
+          done
+      - name: Render passport handoff MP4
+        run: python scripts/render_passport_handoff_video.py --lesson lessons/daily-english/airport-check-in-a1-001.json --locale zh-CN
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daily-english-airport-passport-video
+          path: artifacts-passport/
+          if-no-files-found: error
+          retention-days: 7
