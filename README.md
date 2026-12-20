@@ -70,3 +70,13 @@ Daily English initial scope:
 - Artifact: daily-english-airport-a1-mp4, ID 17379257584.
 - Limitation: current composition uses a single illustrated scene with slow camera movement; character actions are not yet synchronized line-by-line.
 - Next: add speaker-aware character focus/action cues from lesson JSON, retaining the existing MP4 pipeline and automated media checks.
+
+
+## Daily English speaker cue timeline accepted
+
+- PR #6 merged: b440cc2a632d462cc5a032ef67e4e81cf43ca7d1.
+- CI run 50662829486: success.
+- Actual job output: PASS speaker cues: 8; PASS: 8 chronological speaker/camera/gesture cues.
+- Artifact: daily-english-airport-speaker-cues, ID 17381455071.
+- This milestone generates deterministic per-dialogue speaker, timing, camera-focus and speaking-gesture metadata. It does not yet animate character bodies per line.
+- Next: apply cue timeline to the existing airport scene renderer, with timed speaker focus and character visual state changes; render and verify an updated MP4.
