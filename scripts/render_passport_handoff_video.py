@@ -12,6 +12,11 @@ subprocess.run(["python","scripts/build_speaker_cues.py",a.lesson,str(out/"audio
 subprocess.run(["python","scripts/build_arm_gesture_cues.py","--cues",str(out/"speaker-cues.json"),"--out",str(out/"arm-cues.json")],check=True)
 subprocess.run(["python","scripts/build_passport_handoff.py","--cues",str(out/"arm-cues.json"),"--fps","25","--out",str(out/"passport-states.json")],check=True)
 states=json.loads((out/"passport-states.json").read_text())["frames"]
+audio_report=json.loads((out/"audio/report.json").read_text())
+audio_duration=float(audio_report["duration_seconds"])
+fps=25
+total=math.ceil(audio_duration*fps)
+if not states: raise SystemExit("empty passport ownership timeline")
 tree=ET.parse("assets/scenes/airport-v6.svg");root=tree.getroot()
 ns="{http://www.w3.org/2000/svg}"
 trav=next(e for e in root.iter() if e.get("id")=="traveler")
@@ -25,8 +30,8 @@ prop=ET.SubElement(root,ns+"g",{"id":"passport-prop"})
 ET.SubElement(prop,ns+"rect",{"x":"0","y":"0","width":"48","height":"64","rx":"5","fill":"#7d4149","stroke":"#f0d7a6","stroke-width":"3"})
 ET.SubElement(prop,ns+"rect",{"x":"8","y":"9","width":"32","height":"3","fill":"#f0d7a6"})
 ET.SubElement(prop,ns+"circle",{"cx":"24","cy":"34","r":"8","fill":"none","stroke":"#f0d7a6","stroke-width":"2"})
-fps=25;total=len(states)
-for i,state in enumerate(states):
+for i in range(total):
+ state=states[min(i,len(states)-1)]
  owner=state["owner"]
  if owner not in ("traveler","in_transfer","staff"): raise SystemExit("invalid owner")
  if owner=="traveler": x,y=825,555
@@ -47,6 +52,7 @@ probe=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams"
 v=next(x for x in probe["streams"] if x["codec_type"]=="video");aud=next(x for x in probe["streams"] if x["codec_type"]=="audio")
 assert (v["width"],v["height"],v["r_frame_rate"],v["codec_name"],aud["codec_name"])==(1920,1080,"25/1","h264","aac")
 assert int(v.get("nb_frames",0))==total
+assert abs(float(probe["format"]["duration"])-audio_duration)<=1/fps
 subprocess.run(["ffmpeg","-v","error","-i",str(video),"-f","null","-"],check=True)
-result={"lesson_id":a.lesson,"frames":total,"passport_owner_states":sorted({x["owner"] for x in states}),"handoff_frames":sum(x["owner"]=="in_transfer" for x in states),"duration_seconds":float(probe["format"]["duration"]),"resolution":"1920x1080","fps":25,"video_codec":"h264","audio_codec":"aac","bytes":video.stat().st_size,"sha256":hashlib.sha256(video.read_bytes()).hexdigest(),"status":"passed","limitations":["Stylized single-prop interpolation and simplified grip marks; no physically simulated fingers. Visual review pending."]}
+result={"lesson_id":a.lesson,"frames":total,"passport_owner_states":sorted({x["owner"] for x in states}),"handoff_frames":sum(x["owner"]=="in_transfer" for x in states),"audio_duration_seconds":audio_duration,"duration_seconds":float(probe["format"]["duration"]),"resolution":"1920x1080","fps":25,"video_codec":"h264","audio_codec":"aac","bytes":video.stat().st_size,"sha256":hashlib.sha256(video.read_bytes()).hexdigest(),"status":"passed","limitations":["Stylized single-prop interpolation and simplified grip marks; no physically simulated fingers. Visual review pending."]}
 (out/"report.json").write_text(json.dumps(result,ensure_ascii=False,indent=2));print(json.dumps(result,ensure_ascii=False))
