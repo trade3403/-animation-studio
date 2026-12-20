@@ -114,3 +114,13 @@ Daily English initial scope:
 - Artifact: daily-english-airport-mouth-animation, ID 17384885774.
 - Method remains RMS amplitude-driven open/closed SVG mouth approximation, not phoneme/viseme lip sync.
 - Next: improve expressive character performance with timed blink, expression and gesture cues, and inspect visual quality separately from encoding success.
+
+
+## Expressive animation cue metadata accepted
+
+- PR #10 merged: 45de8f996289b67351d217a2e5cf74719e5512bb.
+- CI run 50674673661: success.
+- Actual validation: 8 ordered blink/expression/gesture events generated for 3 dialogue turns.
+- Artifact was not produced by this workflow (metadata contract validation only).
+- This milestone produces deterministic expression and small-nod cue metadata; it does not yet apply those events to SVG eye/head/body paths.
+- Next: integrate timed blink and nod cues into SVG frame rendering, and validate actual pixel/frame changes.
