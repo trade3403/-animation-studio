@@ -1,0 +1,31 @@
+name: P1 V7 motion preview
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'assets/scenes/airport-v6.svg'
+      - 'scripts/render_v7.py'
+      - '.github/workflows/render-v7.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg espeak-ng fonts-dejavu-core fonts-noto-cjk libcairo2
+          pip install Pillow==11.3.0 CairoSVG==2.7.1
+      - run: python scripts/render_v7.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: airport-v7
+          path: artifacts-v7/
+          if-no-files-found: error
+          retention-days: 7
