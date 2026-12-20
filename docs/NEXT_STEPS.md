@@ -213,3 +213,20 @@ Start Daily English course data foundation. Do not build IELTS-only flows.
 - Add unit checks for cue ordering, role isolation, rotation bounds and gesture duration.
 - Render airport MP4; verify media streams, duration, decode and artifact.
 - Treat body gesture quality as pending visual review.
+
+
+## Accepted arm gesture cue metadata — 2026-12-21
+
+- PR #13 merged at 307dd516a4f51c8cd419781b4e27ed1a311b049a.
+- CI run 50680576269 passed.
+- Actual output: 8 speaker cues and 8 bounded arm gesture events passed.
+- Artifact ID: 17387778875.
+- This is cue metadata only; SVG arm deformation and visible passport transfer are not yet implemented.
+
+## Next PR: render arm gestures and passport handoff
+
+- Apply timed arm cue rotations to the airport SVG arm group.
+- Keep rotations bounded and return the arm to neutral after each cue.
+- Add a passport prop state transition between traveler and staff during the relevant cue.
+- Verify no cue overlap, no out-of-range transforms and visible frame differences at cue start/end.
+- Render MP4 and check 1080p/25fps/H.264/AAC/full decode; visual review remains separate.
