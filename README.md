@@ -57,3 +57,16 @@ Daily English initial scope:
 - Audio SHA256: 7dacaec014e55510f6588d12cf9e4645d5ca7667ed53c239b3e4ddda5cb105c4.
 - Artifact: daily-english-airport-a1-audio, ID 17374869863.
 - Next: compose the validated lesson audio/subtitle output with the existing airport animation scene to produce a lesson-driven MP4; verify duration, audio stream, subtitle coverage and decode.
+
+
+## First Daily English animated MP4 accepted
+
+- PR #5 merged: 3f9c2fce09a43ed4e45d4656ec1590806a515cc2.
+- CI run 50659700517: success; audio integration regression run 50659700497: success.
+- Lesson: airport-check-in-a1-001, locale zh-CN.
+- Actual MP4: 1920x1080, 25 fps, H.264 video, AAC audio, 20.714 seconds, 532,181 bytes.
+- Dialogue/subtitle coverage: 8 lines / 8 lines.
+- Audio WAV: 913,532 bytes; SHA256 78e9f1e3b2dcc65e184c25fa722a86927d99010a8fbd9b008deb7daaeed0c932.
+- Artifact: daily-english-airport-a1-mp4, ID 17379257584.
+- Limitation: current composition uses a single illustrated scene with slow camera movement; character actions are not yet synchronized line-by-line.
+- Next: add speaker-aware character focus/action cues from lesson JSON, retaining the existing MP4 pipeline and automated media checks.
