@@ -168,3 +168,15 @@ Daily English initial scope:
 - Artifact: daily-english-passport-handoff-states, ID 17392225495.
 - Scope is state metadata only; rendered finger-level contact/prop movement remains unimplemented.
 - Next: apply traveler/staff ownership states to visible passport placement and hand grip in the SVG frame renderer, then render and verify the MP4.
+
+
+## Visible passport transfer video accepted
+
+- PR #16 merged: ce619421845fc265630c5b7827a1f7b1fecb9bd6.
+- CI run 50695140772: success after fixing video frame duration to cover the complete dialogue audio.
+- Airport A1 zh-CN MP4: 20.56s, audio 20.528s, 1920x1080, 25fps, H.264/AAC, 535,332 bytes.
+- Frames: 514; passport handoff frames: 14; ownership states: traveler / in_transfer / staff.
+- MP4 SHA256: a5b932b8c4f1a07f2f0bfdefcae3992ca205d4a23e38bdeaaa7c68b33d285447.
+- Artifact: daily-english-airport-passport-video, ID 17393552761.
+- Limitation: stylized single-prop interpolation and simplified grip marks; no physically simulated fingers. Visual review pending.
+- Next: improve hand contact and finger pose visuals around the single passport prop, then review rendered frames for clipping and hand alignment.
