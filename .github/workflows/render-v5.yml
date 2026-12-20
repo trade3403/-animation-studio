@@ -1,0 +1,31 @@
+name: P1 V5 motion preview
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'assets/scenes/airport-v5.svg'
+      - 'scripts/render_v5.py'
+      - '.github/workflows/render-v5.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg espeak-ng fonts-dejavu-core fonts-noto-cjk libcairo2
+          pip install Pillow==11.3.0 CairoSVG==2.7.1
+      - run: python scripts/render_v5.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: airport-v5
+          path: artifacts-v5/
+          if-no-files-found: error
+          retention-days: 7
