@@ -52,3 +52,19 @@ Start Daily English course data foundation. Do not build IELTS-only flows.
 - Add a small content index/manifest so the renderer can discover lessons by track, level and scenario.
 - Keep dialogue English canonical; store translations by locale.
 - Validate with GitHub Actions, repair failures in the same PR, merge only after success, then update this handoff.
+
+
+## Accepted scenario catalog — 2026-12-21
+
+- PR #3 merged at 69a62504344373fa9f000e9f4279851301986c16.
+- CI run 50647632051 passed after fixing the missing shared schema and airport lesson dependency on the PR branch.
+- Actual validator results: airport 8 dialogue / 5 vocabulary / 2 quiz; restaurant 6 / 5 / 2; hotel 6 / 5 / 2; 3 unique manifest entries.
+
+## Next PR: lesson JSON to video renderer
+
+- Refactor renderer input so lesson JSON is the canonical source of dialogue, speaker, locale translations and vocabulary.
+- Add CLI options for lesson path, locale, output path.
+- Generate dialogue audio timeline from lesson lines and use localized subtitle text.
+- Validate required speaker voices, translation completeness, output MP4 streams and duration.
+- First render target: airport A1 lesson; do not claim restaurant/hotel videos until rendered and verified.
+- Keep animation artwork and renderer versions backward compatible.
