@@ -1,0 +1,64 @@
+name: Daily English mouth envelope
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/build_mouth_envelope.py'
+      - 'scripts/build_speaker_cues.py'
+      - 'scripts/render_lesson_audio.py'
+      - 'lessons/daily-english/**'
+      - '.github/workflows/daily-english-mouth-envelope.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/build_mouth_envelope.py'
+      - 'scripts/build_speaker_cues.py'
+      - 'scripts/render_lesson_audio.py'
+      - 'lessons/daily-english/**'
+      - '.github/workflows/daily-english-mouth-envelope.yml'
+permissions:
+  contents: read
+jobs:
+  validate-mouth-envelope:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Piper voices
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          pip install piper-tts==1.3.0
+          mkdir -p models
+          for voice in lessac amy; do
+            base="https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/$voice/medium"
+            curl --fail --location --retry 3 "$base/en_US-$voice-medium.onnx" -o "models/en_US-$voice-medium.onnx"
+            curl --fail --location --retry 3 "$base/en_US-$voice-medium.onnx.json" -o "models/en_US-$voice-medium.onnx.json"
+          done
+      - name: Generate audio and cues
+        run: |
+          python scripts/render_lesson_audio.py --lesson lessons/daily-english/airport-check-in-a1-001.json --locale zh-CN --out artifacts/audio
+          python scripts/build_speaker_cues.py lessons/daily-english/airport-check-in-a1-001.json artifacts/audio/subtitles.srt artifacts/cues.json
+          python scripts/build_mouth_envelope.py --audio artifacts/audio/dialogue.wav --cues artifacts/cues.json --out artifacts/mouth-envelope.json
+      - name: Validate envelope contract
+        run: |
+          python - <<'PY'
+          import json
+          data=json.load(open("artifacts/mouth-envelope.json"))
+          frames=data["frames"]
+          assert data["method"]=="audio-rms-threshold-approximation"
+          assert frames and all(0 <= f["energy"] <= 1 for f in frames)
+          assert all(frames[i]["time"] <= frames[i+1]["time"] for i in range(len(frames)-1))
+          assert any(f["mouth_open"] for f in frames)
+          assert all(f["speaker"] is None or f["speaker"] in ("staff","traveler") for f in frames)
+          print(f"PASS: {len(frames)} ordered envelope frames; {sum(f['mouth_open'] for f in frames)} mouth-open frames")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daily-english-mouth-envelope
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 7
