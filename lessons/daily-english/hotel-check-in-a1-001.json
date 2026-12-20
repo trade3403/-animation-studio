@@ -1,0 +1,20 @@
+{
+"schema_version":"1.0","id":"hotel-check-in-a1-001","track":"daily-english","level":"A1","title":"Checking In at a Hotel","scenario":"A guest arrives at a hotel and checks in at reception.",
+"dialogue":[
+{"id":"d1","speaker":"receptionist","text":"Hello. Do you have a reservation?","translation_key":"d1"},
+{"id":"d2","speaker":"guest","text":"Yes, it's under the name Lee.","translation_key":"d2"},
+{"id":"d3","speaker":"receptionist","text":"May I see your ID, please?","translation_key":"d3"},
+{"id":"d4","speaker":"guest","text":"Certainly. Here it is.","translation_key":"d4"},
+{"id":"d5","speaker":"receptionist","text":"Your room is on the fifth floor.","translation_key":"d5"},
+{"id":"d6","speaker":"guest","text":"Thank you. What time is breakfast?","translation_key":"d6"}],
+"vocabulary":[
+{"term":"reservation","part_of_speech":"noun","meaning_key":"reservation","example":"Do you have a reservation?"},
+{"term":"reception","part_of_speech":"noun","meaning_key":"reception","example":"Please ask at reception."},
+{"term":"ID","part_of_speech":"noun","meaning_key":"id","example":"May I see your ID?"},
+{"term":"floor","part_of_speech":"noun","meaning_key":"floor","example":"My room is on the fifth floor."},
+{"term":"breakfast","part_of_speech":"noun","meaning_key":"breakfast","example":"What time is breakfast?"}],
+"quiz":[
+{"question":"What does reservation mean?","options":["A booking","A meal","A room key"],"answer":0},
+{"question":"Where do guests usually check in?","options":["At reception","In the restaurant kitchen","At the airport gate"],"answer":0}],
+"locales":{"zh-CN":{"name":"简体中文","translations":{"d1":"您好。您有预订吗？","d2":"有的，预订姓名是 Lee。","d3":"可以出示您的身份证件吗？","d4":"当然可以，在这里。","d5":"您的房间在五楼。","d6":"谢谢。早餐几点开始？","reservation":"预订","reception":"接待处；前台","id":"身份证件","floor":"楼层；地板","breakfast":"早餐"}}}
+}
