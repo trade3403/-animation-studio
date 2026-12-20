@@ -267,3 +267,21 @@ Start Daily English course data foundation. Do not build IELTS-only flows.
 - Validate exactly one visible passport per frame and expected position progression.
 - Render airport MP4 and verify H.264/AAC, 1080p, 25fps, frame count, duration and full decode.
 - Visual realism remains pending manual review.
+
+
+## Accepted visible passport transfer — 2026-12-21
+
+- PR #16 merged at ce619421845fc265630c5b7827a1f7b1fecb9bd6.
+- CI run 50695140772 passed after correcting the scene frame count to cover the complete dialogue audio.
+- Actual MP4: 20.56s; audio: 20.528s; 1920x1080; 25fps; H.264/AAC; 535,332 bytes.
+- 514 frames; 14 transfer frames; owner states traveler / in_transfer / staff.
+- Artifact ID: 17393552761.
+- Limitation: single-prop interpolation and simplified grip marks, no physically simulated fingers; visual review pending.
+
+## Next PR: improve hand contact and finger poses
+
+- Add deterministic finger/grip pose variants for traveler and staff around the existing passport transfer interval.
+- Keep one passport prop and avoid duplicate visibility.
+- Add frame-level checks for prop continuity, hand pose activation and bounded transforms.
+- Render an airport MP4 preview; verify media streams, duration and decode.
+- Review selected frames for clipping and alignment before calling visual acceptance.
