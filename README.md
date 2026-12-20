@@ -136,3 +136,13 @@ Daily English initial scope:
 - Artifact ID: 17387440071.
 - Mouth movement remains RMS approximation, not phoneme/viseme lip sync. Blink/nod are procedural cues.
 - Next: add speaker-timed arm/hand gestures and prop interaction cues, starting with a modest passport presentation gesture.
+
+
+## Speaker-timed arm gesture cues accepted
+
+- PR #13 merged: 307dd516a4f51c8cd419781b4e27ed1a311b049a.
+- CI run 50680576269: success.
+- Actual validator output: 8 speaker cues and 8 bounded arm gesture events passed.
+- Artifact: daily-english-arm-gesture-cues, ID 17387778875.
+- Scope: gesture cue metadata only; SVG arm deformation and rendered prop handoff are not yet implemented.
+- Next: apply the cue timeline to the airport SVG arm groups and render a passport handoff preview.
