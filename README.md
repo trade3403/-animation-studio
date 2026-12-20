@@ -158,3 +158,13 @@ Daily English initial scope:
 - Artifact ID: 17389649634.
 - Limitation: procedural arm rotation and staff receiving-hand reveal only; no finger-level grip or physically simulated passport ownership transfer. Visual acceptance pending.
 - Next: improve prop handoff state and finger/grip visual cues, then inspect actual rendered frames.
+
+
+## Passport handoff state model accepted
+
+- PR #15 merged: fc9cc06730d08458588fdd4e89bcfb00b1943dc3.
+- CI run 50689437102: success.
+- Actual validation: 494 frame states, 2 passport handoff cues; exclusive owner/grip states and contiguous frame numbering passed.
+- Artifact: daily-english-passport-handoff-states, ID 17392225495.
+- Scope is state metadata only; rendered finger-level contact/prop movement remains unimplemented.
+- Next: apply traveler/staff ownership states to visible passport placement and hand grip in the SVG frame renderer, then render and verify the MP4.
