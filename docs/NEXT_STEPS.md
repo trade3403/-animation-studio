@@ -122,3 +122,22 @@ Start Daily English course data foundation. Do not build IELTS-only flows.
 - Add deterministic tests for cue-to-dialogue identity, speaker focus, cue intervals and frame-level visual changes.
 - Render airport A1 MP4; verify 1080p, 25fps, H.264/AAC, full decode and artifact.
 - Explicitly label the current result as prototype until visual quality is reviewed.
+
+
+## Accepted speaker-synchronized video — 2026-12-21
+
+- PR #7 merged at c5927f560ca7c1c9c9840083ae4e1742ff9ae309.
+- CI run 50665785848 passed.
+- Airport A1 zh-CN output: 20.36 seconds, 1920x1080, 25fps, H.264/AAC, 551,862 bytes.
+- 8 dialogue lines, 8 subtitle entries and 8 speaker cues verified.
+- Artifact ID: 17382033280.
+- Current limitation: visible speaker labels are timed; character body motion and actual camera cuts remain unimplemented.
+
+## Next PR: approximate mouth motion from audio envelope
+
+- Analyze generated dialogue WAV in short frames and compute normalized RMS envelope.
+- Map envelope frames to the active speaker cue.
+- Produce mouth-open/closed state metadata per frame for later SVG character adapter.
+- Explicitly describe as amplitude-driven approximation, not phoneme/viseme lip sync.
+- Add deterministic tests for envelope bounds, cue clipping, speaker isolation and frame count.
+- Preserve renderer and existing course output; do not claim visual acceptance until a rendered preview is reviewed.
