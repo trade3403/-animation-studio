@@ -124,3 +124,15 @@ Daily English initial scope:
 - Artifact was not produced by this workflow (metadata contract validation only).
 - This milestone produces deterministic expression and small-nod cue metadata; it does not yet apply those events to SVG eye/head/body paths.
 - Next: integrate timed blink and nod cues into SVG frame rendering, and validate actual pixel/frame changes.
+
+
+## SVG expressive animation integration accepted
+
+- PR #12 merged: 8589065dbd9a354b406c7f719b4a61a75cf57e1b.
+- CI run 50677626073: success.
+- Airport A1 zh-CN output: 20.250s, 1920x1080, 25fps, H.264/AAC, 543,617 bytes.
+- Rendered frames: 507; mouth-open frames: 275; blink events: 6; nod events: 8.
+- MP4 SHA256: e632d5c6d81353e93f8f69be80075a20ce00eb7452da251828587b1a793198a2.
+- Artifact ID: 17387440071.
+- Mouth movement remains RMS approximation, not phoneme/viseme lip sync. Blink/nod are procedural cues.
+- Next: add speaker-timed arm/hand gestures and prop interaction cues, starting with a modest passport presentation gesture.
