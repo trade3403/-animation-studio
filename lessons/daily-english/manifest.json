@@ -1,0 +1,6 @@
+{
+"schema_version":"1.0","track":"daily-english","title":"Daily English A1 Starter","lessons":[
+{"id":"airport-check-in-a1-001","path":"lessons/daily-english/airport-check-in-a1-001.json","level":"A1","scenario":"airport"},
+{"id":"restaurant-ordering-a1-001","path":"lessons/daily-english/restaurant-ordering-a1-001.json","level":"A1","scenario":"restaurant"},
+{"id":"hotel-check-in-a1-001","path":"lessons/daily-english/hotel-check-in-a1-001.json","level":"A1","scenario":"hotel"}]
+}
