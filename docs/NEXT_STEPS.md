@@ -36,3 +36,19 @@ Start Daily English course data foundation. Do not build IELTS-only flows.
 - Query real CI and inspect job logs.
 - On failure, fix and update the same PR; on success, merge and update progress/handoff.
 - Never claim tests or visual review that have not occurred.
+
+
+## Accepted Daily English foundation — 2026-12-20
+
+- PR #2 merged (merge commit 478420f1007aeaf9845ba1a1e61560f51c6c5bb2).
+- CI run 50631277156 passed.
+- Actual validator output: PASS airport-check-in-a1-001: 8 dialogue lines, 5 words, 2 quiz questions.
+- Current accepted scope: reusable lesson schema + A1 airport check-in sample + zh-CN dialogue translations + schema/translation/quiz validation.
+
+## Next PR scope
+
+- Add A1 restaurant ordering and hotel check-in lessons using the same schema.
+- Add lesson-content tests for vocabulary coverage, translation completeness and valid quiz answers.
+- Add a small content index/manifest so the renderer can discover lessons by track, level and scenario.
+- Keep dialogue English canonical; store translations by locale.
+- Validate with GitHub Actions, repair failures in the same PR, merge only after success, then update this handoff.
