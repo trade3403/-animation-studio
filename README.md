@@ -92,3 +92,13 @@ Daily English initial scope:
 - Artifact ID: 17382033280.
 - Limitation: timed speaker labels are synchronized, but character bodies do not yet perform line-specific gestures and no true camera cuts are implemented.
 - Next: derive per-speaker mouth-open/closed timing from the generated speech audio envelope, label it as amplitude-driven approximation (not phoneme lip-sync), and validate timing against dialogue cues.
+
+
+## Daily English mouth-envelope metadata accepted
+
+- PR #8 merged: 761c6d051fa36785259c86826ae7509813024dc3.
+- CI run 50668808203: success.
+- Actual validation: 259 ordered 80ms frames, 146 mouth-open frames, 8 speaker cues.
+- Artifact: daily-english-mouth-envelope, ID 17382822871.
+- Method: amplitude/RMS threshold approximation; this is not phoneme/viseme lip synchronization and has not yet been applied to character artwork.
+- Next: integrate the generated mouth states with the SVG character mouth paths and render a frame-varying preview.
