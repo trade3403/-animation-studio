@@ -102,3 +102,15 @@ Daily English initial scope:
 - Artifact: daily-english-mouth-envelope, ID 17382822871.
 - Method: amplitude/RMS threshold approximation; this is not phoneme/viseme lip synchronization and has not yet been applied to character artwork.
 - Next: integrate the generated mouth states with the SVG character mouth paths and render a frame-varying preview.
+
+
+## SVG mouth animation accepted
+
+- PR #9 merged: bfa65eaf32ef2d46da253f8386409f99ea3257d8.
+- CI run 50671701433: success.
+- Airport A1 zh-CN MP4: 20.551s, 1920x1080, 25fps, H.264/AAC, 534,121 bytes.
+- Rendered frames: 514; mouth-open frames: 272.
+- MP4 SHA256: b86e41ace7efcfd7180d33e888e88bb9b75efbf0a1dba4aadfcd8054f908aded.
+- Artifact: daily-english-airport-mouth-animation, ID 17384885774.
+- Method remains RMS amplitude-driven open/closed SVG mouth approximation, not phoneme/viseme lip sync.
+- Next: improve expressive character performance with timed blink, expression and gesture cues, and inspect visual quality separately from encoding success.
