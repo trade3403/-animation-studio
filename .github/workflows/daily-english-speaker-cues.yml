@@ -1,0 +1,57 @@
+name: Daily English speaker cue validation
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/build_speaker_cues.py'
+      - 'scripts/render_lesson_audio.py'
+      - 'lessons/daily-english/**'
+      - '.github/workflows/daily-english-speaker-cues.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/build_speaker_cues.py'
+      - 'scripts/render_lesson_audio.py'
+      - 'lessons/daily-english/**'
+      - '.github/workflows/daily-english-speaker-cues.yml'
+permissions:
+  contents: read
+jobs:
+  build-cues:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Piper and voices
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          pip install piper-tts==1.3.0
+          mkdir -p models
+          for voice in lessac amy; do
+            base="https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/$voice/medium"
+            curl --fail --location --retry 3 "$base/en_US-$voice-medium.onnx" -o "models/en_US-$voice-medium.onnx"
+            curl --fail --location --retry 3 "$base/en_US-$voice-medium.onnx.json" -o "models/en_US-$voice-medium.onnx.json"
+          done
+      - run: python scripts/render_lesson_audio.py --lesson lessons/daily-english/airport-check-in-a1-001.json --locale zh-CN --out artifacts/audio
+      - run: python scripts/build_speaker_cues.py lessons/daily-english/airport-check-in-a1-001.json artifacts/audio/subtitles.srt artifacts/scene-cues.json
+      - run: |
+          python - <<'PY'
+          import json
+          cues=json.load(open("artifacts/scene-cues.json"))
+          assert len(cues)==8
+          assert all(c["end"]>c["start"] for c in cues)
+          assert all(c["camera_focus"] in ("staff","traveler") for c in cues)
+          assert all(c["gesture"]=="speaking" for c in cues)
+          assert all(cues[i]["start"]<=cues[i+1]["start"] for i in range(len(cues)-1))
+          print("PASS: 8 chronological speaker/camera/gesture cues")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daily-english-airport-speaker-cues
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 7
