@@ -104,3 +104,21 @@ Start Daily English course data foundation. Do not build IELTS-only flows.
 - Keep subtitles and voice aligned to the same dialogue timestamps.
 - Add deterministic tests for cue count, speaker mapping, timestamps and no-overlap/monotonic timing.
 - Render airport A1 sample MP4 and verify streams, duration, decode and cue coverage.
+
+
+## Accepted speaker cue timeline — 2026-12-21
+
+- PR #6 merged at b440cc2a632d462cc5a032ef67e4e81cf43ca7d1.
+- CI run 50662829486 succeeded.
+- Actual test output: 8 cues generated; all 8 chronological speaker/camera/gesture cues passed.
+- Artifact ID: 17381455071.
+- Scope: cue metadata only; character full-body gestures are not yet synchronized.
+
+## Next PR: apply speaker cues in animated scene
+
+- Integrate scene-cues.json into the airport MP4 renderer.
+- Use cue intervals to switch speaker focus and render distinct speaking/idle visual states.
+- Ensure subtitle and speaker indicator intervals use the same timestamps.
+- Add deterministic tests for cue-to-dialogue identity, speaker focus, cue intervals and frame-level visual changes.
+- Render airport A1 MP4; verify 1080p, 25fps, H.264/AAC, full decode and artifact.
+- Explicitly label the current result as prototype until visual quality is reviewed.
