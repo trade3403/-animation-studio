@@ -1,0 +1,87 @@
+name: V28 two character scene
+on:
+  push:
+    branches: ['feat/v28-anime-render-engine']
+    paths: ['scripts/anime/render_pair.py','scripts/anime/render_character.py','.github/workflows/anime-pair.yml']
+permissions:
+  contents: read
+jobs:
+  pair:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y blender python3-numpy ffmpeg
+      - name: Fetch and verify Victoria Rubin candidate with embedded license
+        run: |
+          mkdir -p character-candidate
+          curl --fail --location --retry 2 --max-time 120 https://raw.githubusercontent.com/lumaqube/App-Avatar/5348c8896d8fcb35439a1e90eae8cc0f3008a383/public/avatars/victoria.vrm -o character-candidate/victoria.glb
+          python - <<'PY'
+          import hashlib,json,struct,pathlib
+          p=pathlib.Path("character-candidate/victoria.glb")
+          b=p.read_bytes()
+          expected="ad5750ce944b708155abb7ac6807e19d7f5e73a939f0ee32daf0539acfca57c0"
+          assert hashlib.sha1(b"blob "+str(len(b)).encode()+b"\x00"+b).hexdigest()=="59ce0ca7491836b08daf293f5933f0588da99c5e", "Git blob identity mismatch"
+          print("Observed SHA256:", hashlib.sha256(b).hexdigest(), flush=True)
+          print("Expected SHA256:", expected, flush=True)
+          assert hashlib.sha256(b).hexdigest()==expected, "Candidate digest mismatch; provenance review required"
+          assert b[:4]==b"glTF" and struct.unpack_from("<II",b,4)==(2,len(b))
+          n,kind=struct.unpack_from("<II",b,12)
+          assert kind==0x4e4f534a
+          g=json.loads(b[20:20+n])
+          meta=g["extensions"]["VRM"]["meta"]
+          print(json.dumps(meta,ensure_ascii=False))
+          assert meta.get("allowedUserName")=="Everyone" and meta.get("commercialUssageName")=="Allow"
+          from urllib.parse import urlparse,parse_qs
+          rights=urlparse(meta["otherLicenseUrl"])
+          assert rights.scheme=="https" and rights.hostname=="hub.vroid.com" and rights.path=="/license"
+          terms=parse_qs(rights.query)
+          for k,v in {"corporate_commercial_use":"allow","personal_commercial_use":"profit","modification":"allow","redistribution":"allow","allowed_to_use_user":"everyone"}.items():
+              assert terms.get(k)==[v], k
+          assert g.get("skins") and g.get("images")
+          spec={"source":"https://raw.githubusercontent.com/lumaqube/App-Avatar/5348c8896d8fcb35439a1e90eae8cc0f3008a383/public/avatars/victoria.vrm","author":"pixiv Inc. / VRoid Project","version":"beta AvatarSample_4; content pinned by SHA256","license":"VRoid Hub embedded custom terms","license_source":meta["otherLicenseUrl"],"commercial_use_reviewed":True,"redistribution_reviewed":True,"file":p.name,"sha256":expected,"front":[0,-1,0]}
+          p.with_name("manifest.json").write_text(json.dumps(spec,indent=2))
+          PY
+      - name: Verify pinned male candidate
+        run: |
+          mkdir -p male-candidate
+          curl -fsSL --max-time 120 https://raw.githubusercontent.com/lumaqube/App-Avatar/5348c8896d8fcb35439a1e90eae8cc0f3008a383/public/avatars/ren.vrm -o male-candidate/ren.glb
+          python - <<'PY'
+          import hashlib,json,pathlib,sys
+          sys.path.insert(0,'scripts/anime')
+          from inspect_humanoid import inspect
+          p=pathlib.Path('male-candidate/ren.glb')
+          b=p.read_bytes()
+          r=inspect(p)
+          assert r['sha256']=='4af2194f90ba846f3b13c00b50b14262419062d2171d17de922bcce2f89979c7'
+          assert hashlib.sha1(b'blob '+str(len(b)).encode()+bytes([0])+b).hexdigest()=='3dfd8d827577506c6fe3dbe64c4006f32c438950'
+          assert r['technical_candidate'] and r['embedded_rights_match']
+          assert r['metadata']['licenseName']=='CC0' and r['metadata']['title']=='HairSample_Male'
+          spec={'source':'https://raw.githubusercontent.com/lumaqube/App-Avatar/5348c8896d8fcb35439a1e90eae8cc0f3008a383/public/avatars/ren.vrm','version':'pinned revision 5348c889','license':'CC0 (embedded declaration; candidate only)','commercial_use_reviewed':True,'redistribution_reviewed':True,'sha256':r['sha256'],'file':p.name,'front':[0,-1,0]}
+          p.with_name('manifest.json').write_text(json.dumps(spec))
+          p.with_name('provenance.json').write_text(json.dumps(r,ensure_ascii=False))
+          PY
+      - name: Prepare both animated rigs
+        run: |
+          blender -b --python-exit-code 1 --python scripts/anime/render_character.py -- character-candidate/manifest.json --motion-preview --save-rig /tmp/female.blend
+          blender -b --python-exit-code 1 --python scripts/anime/render_character.py -- male-candidate/manifest.json --motion-preview --save-rig /tmp/male.blend
+      - run: blender -b --python-exit-code 1 --python scripts/anime/render_pair.py -- /tmp/female.blend /tmp/male.blend
+      - name: Verify native pair video
+        run: |
+          ffmpeg -v error -framerate 30 -i artifacts-pair/frames/frame-%04d.png -c:v libx264 -pix_fmt yuv420p -movflags +faststart artifacts-pair/pair.mp4
+          ffprobe -v error -count_frames -select_streams v:0 -show_streams -of json artifacts-pair/pair.mp4 > artifacts-pair/video-probe.json
+          python - <<'PY'
+          import json,pathlib,hashlib
+          p=pathlib.Path('artifacts-pair')
+          s=json.loads((p/'video-probe.json').read_text())['streams'][0]
+          assert s['nb_read_frames']=='150' and s['avg_frame_rate']=='30/1' and (s['width'],s['height'])==(1280,720)
+          r=json.loads((p/'pair.json').read_text())
+          assert r['characters']==2 and min(r['bones'])>=20
+          print('MP4 SHA256:',hashlib.sha256((p/'pair.mp4').read_bytes()).hexdigest())
+          PY
+          rm -r artifacts-pair/frames
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v28-pair-preview
+          path: artifacts-pair/
+          if-no-files-found: error
