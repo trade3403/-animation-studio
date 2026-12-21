@@ -128,6 +128,38 @@ def main():
                     gaze.append({"frame":frame,"character":index,"bone":name,"requested_degrees":math.degrees(delta.angle),"applied_degrees":math.degrees(angle)})
     assert len(gaze)==20 and all(0<=g["applied_degrees"]<=18.001 for g in gaze)
     (out/"gaze.json").write_text(json.dumps({"samples":gaze,"visual_eye_contact_verified":False},indent=2))
+    # Animate native eyelid morphs, not eye scaling or image overlays.
+    blink_report=[]
+    for index,objects in enumerate((first,second)):
+        targets=[]
+        seen=set()
+        for obj in sorted(objects,key=lambda o:o.name):
+            if obj.type!="MESH" or not obj.data.shape_keys:
+                continue
+            keys=obj.data.shape_keys
+            if keys in seen:
+                continue
+            seen.add(keys)
+            candidates=[k for k in keys.key_blocks if k!=keys.reference_key and ("blink" in k.name.lower() or "eye_close" in k.name.lower())]
+            bilateral=[k for k in candidates if k.name.lower().replace("_","").replace(".","").endswith("blink")]
+            if bilateral:
+                candidates=bilateral[:1]
+            else:
+                candidates=[k for k in candidates if not any(s in k.name.lower() for s in ("happy","joy","angry","sad","smile"))]
+            targets.extend((obj,k) for k in candidates)
+        if not targets:
+            raise ValueError("No native blink morph found for character "+str(index))
+        centers=(34,113) if index==0 else (58,135)
+        for obj,key in targets:
+            for frame in range(1,151):
+                distance=min(abs(frame-center) for center in centers)
+                key.value=max(0.0,1.0-distance/3.0)
+                key.keyframe_insert(data_path="value",frame=frame)
+            for frame,expected in ((1,0.0),(centers[0],1.0),(centers[0]+3,0.0)):
+                scene.frame_set(frame)
+                assert abs(key.value-expected)<.001,(obj.name,key.name,frame,key.value)
+            blink_report.append({"character":index,"mesh":obj.name,"morph":key.name,"centers":centers})
+    (out/"blink.json").write_text(json.dumps({"native_shape_keys":True,"targets":blink_report,"visual_acceptance":False},indent=2))
     samples=[]
     for frame in (1,38,75,112,150):
         scene.frame_set(frame)
