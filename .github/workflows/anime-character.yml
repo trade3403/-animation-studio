@@ -20,7 +20,10 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           sudo apt-get update -qq
-          sudo apt-get install -y blender
+          sudo apt-get install -y blender python3-numpy
+      - name: Preflight Blender Python and glTF dependencies
+        run: |
+          blender -b --python-exit-code 1 --python-expr 'import sys, numpy; from io_scene_gltf2.blender.exp import gltf2_blender_export; print("Blender Python:", sys.version, "NumPy:", numpy.__version__)'
       - name: Build skinned GLB test fixture (not artwork)
         run: blender -b --python-exit-code 1 --python scripts/anime/build_character_fixture.py
       - name: Reject corrupted asset digest
