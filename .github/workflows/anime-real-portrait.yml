@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           sudo apt-get update -qq
-          sudo apt-get install -y blender python3-numpy
+          sudo apt-get install -y blender python3-numpy ffmpeg
       - name: Collect immutable candidate provenance (quarantine only)
         run: |
           mkdir -p candidate-review
@@ -65,7 +65,19 @@ jobs:
           p.with_name("manifest.json").write_text(json.dumps(spec,indent=2))
           PY
       - name: Render real rigged candidate
-        run: blender -b --python-exit-code 1 --python scripts/anime/render_character.py -- character-candidate/manifest.json
+        run: blender -b --python-exit-code 1 --python scripts/anime/render_character.py -- character-candidate/manifest.json --motion-preview
+      - name: Encode and verify native motion video
+        run: |
+          ffmpeg -v error -framerate 30 -i artifacts-character/frames/frame-%04d.png -c:v libx264 -pix_fmt yuv420p -movflags +faststart artifacts-character/motion.mp4
+          ffprobe -v error -count_frames -select_streams v:0 -show_streams -of json artifacts-character/motion.mp4 > artifacts-character/video-probe.json
+          python - <<'PY'
+          import json,pathlib,hashlib
+          p=pathlib.Path('artifacts-character')
+          s=json.loads((p/'video-probe.json').read_text())['streams'][0]
+          assert s['nb_read_frames']=='90' and s['avg_frame_rate']=='30/1' and (s['width'],s['height'])==(1280,720)
+          print('MP4 SHA256:',hashlib.sha256((p/'motion.mp4').read_bytes()).hexdigest())
+          PY
+          rm -r artifacts-character/frames
       - name: Verify portrait
         run: |
           python - <<'PY'
