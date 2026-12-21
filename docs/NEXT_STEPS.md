@@ -450,3 +450,8 @@ Start Daily English course data foundation. Do not build IELTS-only flows.
 ## V28 pair helper exclusion checkpoint
 - aca93111760fa4743933c2472b2371ede38bba2a: pair CI 50864336005 job 156994223548 and fixture CI 50864335959 success. Logs exclude Icosphere and Icosphere.001; artifact 17466470506, MP4 SHA256 4732ea352d433f22bd11433b746330617a2e45c9de81e306bf3c0f9e6137127f. Independent visual review pending.
 - Next: shared-scene conversation blocking with inward-facing characters and staggered gestures; visual gate remains false.
+
+
+## V28 conversation blocking checkpoint
+- Commit 4dc132247a8c290c2e39ae5bb92cab57403ef549; pair CI 50874794433 job 157030738037 and fixture CI 50874794595 success. Artifact 17471386019; MP4 SHA256 b25e179819189029d4bcfc7dcc1d7d6038c014cb9219dbc9823169d434ab2053 (CI evidence). Helper meshes excluded. Independent visual review pending.
+- Next: anatomical eye target tracking with bounded rotations and measured angular improvement. No audio or visual acceptance yet.
