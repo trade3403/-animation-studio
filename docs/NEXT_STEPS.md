@@ -460,3 +460,8 @@ Start Daily English course data foundation. Do not build IELTS-only flows.
 ## V28 gaze technical checkpoint
 - 7d1f001cf2561065abcd14c98a0ddb9af28fc4ea: pair CI 50880040333 job 157048972534 and fixture 50880040259 success. Artifact 17471983022; CI MP4 SHA256 07cf07a73b756a42ba8c92ff6bc48492f0e0bd1faec787b79db3778d8d88c216. Bounded gaze diagnostics passed; visual eye contact and independent artifact review pending.
 - Next: native blink shape-key discovery and animation, fail closed on missing morphs.
+
+
+## V28 native blink checkpoint
+- e244ab803b1a690af49c97124af646223d6b25e1: pair CI 50901070748 job 157121385384 and fixture 50901070747 success. VRM blink bindings Face.baked target_12 female and target_11 male, weight 1.0; evaluated key checks passed. CI MP4 SHA256 de24adfdc847fa4702c3cf6e88be00db9af315492732ad23e1294fc7be9dc7d7. Visual acceptance pending.
+- Next: native joy expression mapping and evaluated animation, then speech and visemes.
