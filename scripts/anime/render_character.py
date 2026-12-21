@@ -111,6 +111,35 @@ def main():
     report = {"asset_sha256":spec["sha256"],"license":spec["license"],"source":spec["source"],"version":spec["version"],"blender":bpy.app.version_string,"device":"CPU","resolution":[1280,720],"render_seconds":time.monotonic()-start,"peak_rss_kib":resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,"image_bytes":image.stat().st_size,"image_sha256":hashlib.sha256(image.read_bytes()).hexdigest(),"mesh_count":len(meshes),"bone_count":sum(len(r.data.bones) for r in rigs),"visual_acceptance":False,"material_policy":"preserve imported materials; toon quality requires review"}
     (out/"report.json").write_text(json.dumps(report,indent=2))
     print(json.dumps(report))
+    if "--motion-preview" in sys.argv:
+        from mathutils import Quaternion
+        if not spec.get("source","").endswith("/victoria.vrm"):
+            raise ValueError("Motion preview requires mapped VRM candidate")
+        scene.render.fps = 30
+        scene.frame_start, scene.frame_end = 1, 90
+        roles = {"head": (0,0,1), "chest": (1,0,0)}
+        for role, axis in roles.items():
+            name = human[role]
+            rig = next(r for r in rigs if name in r.pose.bones)
+            pb = rig.pose.bones[name]
+            pb.rotation_mode = "QUATERNION"
+            base = pb.rotation_quaternion.copy()
+            local_axis = (rig.matrix_world @ pb.matrix).to_quaternion().inverted() @ Vector(axis)
+            for frame in range(1,91):
+                phase = 2*math.pi*(frame-1)/89
+                angle = math.radians(8 if role=="head" else 1.5)*math.sin(phase)
+                pb.rotation_quaternion = base @ Quaternion(local_axis,angle)
+                pb.keyframe_insert(data_path="rotation_quaternion",frame=frame)
+        frames = out/"frames"
+        frames.mkdir(exist_ok=True)
+        scene.render.filepath = str(frames/"frame-")
+        scene.cycles.samples = 16
+        start = time.monotonic()
+        bpy.ops.render.render(animation=True)
+        files = sorted(frames.glob("frame-*.png"))
+        hashes = [hashlib.sha256(p.read_bytes()).hexdigest() for p in files]
+        assert len(files)==90 and len(set(hashes))>30
+        (out/"motion.json").write_text(json.dumps({"fps":30,"frames":90,"seconds":3,"native_render":True,"unique_frames":len(set(hashes)),"frame_sha256":hashes,"render_seconds":time.monotonic()-start,"visual_acceptance":False},indent=2))
 
 if __name__ == "__main__":
     main()
