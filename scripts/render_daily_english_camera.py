@@ -19,6 +19,9 @@ states=json.loads((out/"passport-states.json").read_text())["frames"]
 tree=ET.parse("assets/scenes/airport-v6.svg");root=tree.getroot();ns="{http://www.w3.org/2000/svg}"
 arm=next(e for e in root.iter() if e.get("id")=="traveler-arm")
 old=next(e for e in arm if e.tag==ns+"rect");old.set("opacity","0")
+for child in arm: child.set("opacity","0")
+trav_sleeve=ET.SubElement(arm,ns+"path",{"fill":"none","stroke":"url(#coat)","stroke-width":"38","stroke-linecap":"round"})
+trav_palm=ET.SubElement(arm,ns+"circle",{"r":"17","fill":"url(#skin)"})
 staff=next(e for e in root.iter() if e.get("id")=="staff")
 staff_arm=ET.SubElement(staff,ns+"path",{"id":"staff-connected-arm","fill":"none","stroke":"#46788a","stroke-width":"34","stroke-linecap":"round","stroke-linejoin":"round"})
 staff_palm=ET.SubElement(staff,ns+"circle",{"id":"staff-palm","r":"17","fill":"#dca17d"})
@@ -44,6 +47,7 @@ counts={"mouth":0,"blink":0,"nod":0,"arm":0}
 arm_events=json.loads((out/"arm-cues.json").read_text())["events"]
 positions=[]
 contact_errors=[]
+traveler_errors=[]
 speaker_cues=json.loads((out/"speaker-cues.json").read_text())
 camera_x=960.0
 camera_samples=[]
@@ -63,7 +67,7 @@ for i,state in enumerate(states):
   counts["mouth"]+=int(speaking);counts["blink"]+=int(blink);counts["nod"]+=int(nod)
  e=next((e for e in arm_events if e["target"]=="traveler" and e["start"]<=t<e["end"]),None)
  angle=0 if e is None else e["rotation_degrees"]*math.sin(math.pi*(t-e["start"])/(e["end"]-e["start"]))
- arm.set("transform",f"rotate({angle:.3f} 103 211)")
+ arm.set("transform","")
  counts["arm"]+=int(abs(angle)>.01)
  owner=state["owner"]
  if owner=="traveler": x,y=825,555
@@ -73,6 +77,13 @@ for i,state in enumerate(states):
   q=max(0,min(1,(q-.2)/.6))
   q=q*q*(3-2*q);x=825+190*q;y=555+45*q
  else: x,y=1015,600
+ held=owner in ("traveler","in_transfer")
+ tx,ty=(x-520,y+32-320) if held else (240+20*math.sin(math.radians(angle)),290-40*math.sin(math.radians(angle)))
+ trav_sleeve.set("d",f"M103 211 Q{(103+tx)/2:.3f} {max(270,ty+25):.3f} {tx:.3f} {ty:.3f}")
+ trav_palm.set("cx",f"{tx:.3f}");trav_palm.set("cy",f"{ty:.3f}")
+ trav_grip.set("transform",f"translate({tx-295:.3f} {ty-250:.3f})")
+ if held:
+  traveler_errors.append(math.hypot(float(trav_palm.get("cx"))+520-x,float(trav_palm.get("cy"))+320-y-32))
  # Staff shoulder is fixed in character-local coordinates. Palm follows the prop edge.
  contact=owner in ("in_transfer","staff")
  hx,hy=(x+48-1250,y+32-320) if contact else (-110,335)
@@ -120,5 +131,6 @@ assert max(camera_samples)-min(camera_samples)>50
 assert all(0<=x<=240 for x in camera_samples)
 assert all(abs(b-a)<=30 for a,b in zip(camera_samples,camera_samples[1:]))
 assert contact_errors and max(contact_errors)<.01
-report={"staff_contact_frames":len(contact_errors),"staff_anchor_error_max":max(contact_errors),"camera_pan_range":max(camera_samples)-min(camera_samples),"review_keyframes":len(review_indices),"animation_frame_counts":counts,"frames":total,"traveler_grip_frames":sum(x[2] in ("traveler","in_transfer") for x in positions),"staff_grip_frames":sum(x[2] in ("staff","in_transfer") for x in positions),"handoff_frames":sum(x[2]=="in_transfer" for x in positions),"audio_duration_seconds":audio_duration,"duration_seconds":float(probe["format"]["duration"]),"resolution":"1920x1080","fps":25,"video_codec":"h264","audio_codec":"aac","bytes":video.stat().st_size,"sha256":hashlib.sha256(video.read_bytes()).hexdigest(),"status":"passed","limitations":["Stylized finger-line grip overlays, not anatomical finger articulation or physical contact simulation. Visual review pending."]}
+assert traveler_errors and max(traveler_errors)<.01
+report={"traveler_contact_frames":len(traveler_errors),"traveler_anchor_error_max":max(traveler_errors),"staff_contact_frames":len(contact_errors),"staff_anchor_error_max":max(contact_errors),"camera_pan_range":max(camera_samples)-min(camera_samples),"review_keyframes":len(review_indices),"animation_frame_counts":counts,"frames":total,"traveler_grip_frames":sum(x[2] in ("traveler","in_transfer") for x in positions),"staff_grip_frames":sum(x[2] in ("staff","in_transfer") for x in positions),"handoff_frames":sum(x[2]=="in_transfer" for x in positions),"audio_duration_seconds":audio_duration,"duration_seconds":float(probe["format"]["duration"]),"resolution":"1920x1080","fps":25,"video_codec":"h264","audio_codec":"aac","bytes":video.stat().st_size,"sha256":hashlib.sha256(video.read_bytes()).hexdigest(),"status":"passed","limitations":["Stylized finger-line grip overlays, not anatomical finger articulation or physical contact simulation. Visual review pending."]}
 (out/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2));print(json.dumps(report,ensure_ascii=False))
