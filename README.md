@@ -268,3 +268,8 @@ Daily English initial scope:
 ## SVG track: accepted PR #32
 - Merge 4bcedd4779150c71406b83f2554aff6e3ad4eb3c; CI 50742509250 job 156580780180 success; 611 frames, 20.366984s video / 20.354104s audio, 1080p30, 1000725 bytes, SHA256 6186ba2be10117663a332e6d3586bb20b1b9ec45c94b6979da4885ca62d053c5.
 - Far layer compensation range 57.6 SVG units, relative camera motion 28%; visual acceptance pending. Next: coordinated breathing and shoulder motion preserving prop anchors.
+
+
+## SVG track: accepted PR #33
+- Merge 92570c0adc185a1d61fb021652fdaee07408cde3; CI 50754047624 job 156617327388 success; 613 frames, 20.433333s video / 20.423764s audio, 1080p30; breathing ranges 3.59863/3.59885 SVG units; boarding anchor error 1.14e-13; SHA256 dff880eedab8beb1cb5d277c87d0a456b9b48005471e5c8a5ea4f47afc2531d1.
+- Procedural breathing only; visual acceptance pending. Next S34: differentiated faces, hair, clothing details and contour shading without changing IK anchors.
