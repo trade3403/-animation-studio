@@ -408,3 +408,9 @@ Start Daily English course data foundation. Do not build IELTS-only flows.
 - Commit 7697fda9782795433f2b55dc5b2aa8a7cd89337e; fixture CI 50801051242 job 156774971277 and motion CI 50801051310 job 156774971630 success.
 - Artifact 17437164789 independently verified MP4 SHA256 c9f35a561cae2125a0cab0bdf18b85b6ac4397c65c1493cb38ba06e0b3db69a2; 1280x720 30 FPS 90 frames 3 s, CPU render 85.447875725 s.
 - lighting.json materials_adjusted=0: Principled-only adjustment did not affect imported material graph. Portrait remains pale; visual acceptance false. Next explicitly handle emission-based textured surfaces and verify nonzero conversions.
+
+
+## V28 two-band cel shading checkpoint
+- Commit 2321fdd91f2c3e07eccd41179eba878d24029254; CI 50810874740 job 156808367796 and fixture CI 50810874633 success.
+- Logs confirm 16 emission nodes converted, 90-frame 720p30 MP4 verified by CI; artifact 17440964514, MP4 SHA256 ad6a1b6e0b29ce8483ac11add2e25e664460e7370fc668ec99c5ce2c9b2d7aeb. Independent visual review pending; visual gate false.
+- Next: alpha-aware silhouette outline and facial shading refinement.
