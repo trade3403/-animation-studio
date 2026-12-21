@@ -372,3 +372,9 @@ Start Daily English course data foundation. Do not build IELTS-only flows.
 - Tested 2aeefe6483df90d00ee53593a96fba081b40013b; CI 50767570939 job 156661993396 success; artifact 17423163540.
 - 1280x720 Cycles CPU, 1.84627192 s, peak RSS 470320 KiB, 4 meshes, 166 bones; PNG 930011 bytes, SHA256 2eec495b867d06b386e8647280b08b0b2209db9c4ccf2637d691ca561543b36f independently downloaded and verified.
 - Visual inspection: rear-facing T pose, washed-out materials, cropped head/feet. Visual gate NOT passed. Next fix orientation, full-body framing, color and natural pose before 3–5s skeletal animation. Candidate embedded VRoid terms verified; official distribution equivalence not independently established.
+
+
+## V28 front-facing portrait technical checkpoint
+- Tested 6944d7ecf1ebcca47d73c98be092852a13166dd2; CI 50769932051 job 156669842009 success; artifact 17424776805.
+- CPU 1280x720, 1.732807698 s, peak RSS 463328 KiB, 166 bones, 4 meshes; PNG 828339 bytes; SHA256 14221196782b408124490a9de93755f522a3285bcc7d3a9c02768c2de65ddbef independently downloaded and verified.
+- Visual inspection: front-facing, head and feet visible; small and high in frame, T-pose, washed-out materials, costume unsuitable for airport. Visual gate pending. Next: natural arm pose and native skeletal motion preview, not production artwork.
