@@ -23,8 +23,8 @@ for child in arm: child.set("opacity","0")
 trav_sleeve=ET.SubElement(arm,ns+"path",{"fill":"none","stroke":"url(#coat)","stroke-width":"38","stroke-linecap":"round"})
 trav_palm=ET.SubElement(arm,ns+"circle",{"r":"17","fill":"url(#skin)"})
 staff=next(e for e in root.iter() if e.get("id")=="staff")
-staff_arm=ET.SubElement(staff,ns+"path",{"id":"staff-connected-arm","fill":"none","stroke":"#46788a","stroke-width":"34","stroke-linecap":"round","stroke-linejoin":"round"})
-staff_palm=ET.SubElement(staff,ns+"circle",{"id":"staff-palm","r":"17","fill":"#dca17d"})
+staff_arm=ET.SubElement(staff,ns+"path",{"id":"staff-connected-arm","fill":"none","stroke":"url(#uniform)","stroke-width":"34","stroke-linecap":"round","stroke-linejoin":"round"})
+staff_palm=ET.SubElement(staff,ns+"circle",{"id":"staff-palm","r":"17","fill":"url(#skin)"})
 staff_grip=ET.SubElement(staff,ns+"g",{"id":"staff-finger-grip","opacity":"0"})
 for d in ("M-255 264 q12 -10 23 1","M-257 273 q13 -9 24 2","M-254 282 q12 -7 22 3"):
  ET.SubElement(staff_grip,ns+"path",{"d":d,"fill":"none","stroke":"#dca17d","stroke-width":"6","stroke-linecap":"round"})
@@ -56,7 +56,10 @@ boarding=ET.SubElement(root,ns+"g",{"id":"boarding-pass","opacity":"0"})
 ET.SubElement(boarding,ns+"rect",{"width":"100","height":"40","rx":"4","fill":"#fffaf0","stroke":"#31576a","stroke-width":"2"})
 ET.SubElement(boarding,ns+"rect",{"width":"22","height":"40","fill":"#82b7c5"})
 ET.SubElement(boarding,ns+"path",{"d":"M32 10 H88 M32 20 H76 M32 30 H88","stroke":"#31576a","stroke-width":"3"})
+root.remove(boarding)
+root.insert(list(root).index(trav_grip),boarding)
 boarding_frames=0
+boarding_errors=[]
 boarding_positions=[]
 contact_errors=[]
 traveler_errors=[]
@@ -100,7 +103,7 @@ for i,state in enumerate(states):
   nod=any(e["type"]=="gesture" and e["target"]==role and e["start"]<=t<e["end"] for e in expressive)
   nodes[role+"-mouth"].set("d","M40 108 Q52 108 64 105 Q52 125 40 108" if speaking else "M40 108 Q52 116 64 105")
   nodes[role+"-eyes"].set("transform","translate(0 61) scale(1 .12) translate(0 -61)" if blink else "")
-  nodes[role+"-head"].set("transform","rotate(-5 0 130)" if nod else "")
+  nodes[role+"-head"].set("transform",f"rotate({-2.5*math.sin(t*7) if nod else .5*math.sin(t*2):.3f} 0 130)")
   counts["mouth"]+=int(speaking);counts["blink"]+=int(blink);counts["nod"]+=int(nod)
  e=next((e for e in arm_events if e["target"]=="traveler" and e["start"]<=t<e["end"]),None)
  angle=0 if e is None else e["rotation_degrees"]*math.sin(math.pi*(t-e["start"])/(e["end"]-e["start"]))
@@ -118,6 +121,10 @@ for i,state in enumerate(states):
  tx,ty=(x-520,y+32-320) if held else (240+20*math.sin(math.radians(angle)),290-40*math.sin(math.radians(angle)))
  if not held:
   tx,ty=mix((435,312),(tx,ty),smoothstep((i-release)/12))
+ if t>=boarding_start-.48:
+  q=smoothstep((t-boarding_start)/(boarding_end-boarding_start))
+  bx,by=955-85*q,600-20*q
+  tx,ty=mix((tx,ty),(bx-520,by+20-320),smoothstep((t-boarding_start+.48)/.48))
  palm_tracks["traveler"].append((tx,ty))
  te=elbow((103,211),(tx,ty),195,160,1)
  trav_sleeve.set("d",f"M103 211 L{te[0]:.3f} {te[1]:.3f} L{tx:.3f} {ty:.3f}")
@@ -130,12 +137,16 @@ for i,state in enumerate(states):
  hx,hy=(x+48-1250,y+32-320) if contact else (-110,335)
  if not contact:
   hx,hy=mix((-110,335),(-352,267),smoothstep((i-first_contact+12)/12))
+ if t>=boarding_start-.48:
+  q=smoothstep((t-boarding_start)/(boarding_end-boarding_start))
+  bx,by=955-85*q,600-20*q
+  hx,hy=mix((hx,hy),(bx+100-1250,by+20-320),smoothstep((t-boarding_start+.48)/.48))
  palm_tracks["staff"].append((hx,hy))
  ex,ey=elbow((-95,260),(hx,hy),180,140,-1)
  staff_arm.set("d",f"M-95 260 L{ex:.3f} {ey:.3f} L{hx:.3f} {hy:.3f}")
  staff_palm.set("cx",f"{hx:.3f}");staff_palm.set("cy",f"{hy:.3f}")
  staff_grip.set("transform",f"translate({hx+1250+245:.3f} {hy+320-273:.3f})")
- if contact:
+ if contact and t<boarding_start-.48:
   contact_errors.append(math.hypot(float(staff_palm.get("cx"))+1250-(x+48),float(staff_palm.get("cy"))+320-(y+32)))
  prop.set("transform",f"translate({x:.2f} {y:.2f})")
  trav_grip.set("opacity","1" if owner in ("traveler","in_transfer") else "0")
@@ -143,13 +154,16 @@ for i,state in enumerate(states):
  positions.append((x,y,owner))
  if t>=boarding_start:
   q=smoothstep((t-boarding_start)/(boarding_end-boarding_start))
-  bx,by=1040-220*q,590-20*q
+  bx,by=955-85*q,600-20*q
   boarding.set("opacity","1")
   boarding.set("transform",f"translate({bx:.3f} {by:.3f})")
   boarding_positions.append((bx,by))
   boarding_frames+=1
   prop.set("opacity","0")
-  staff_grip.set("opacity","0")
+  staff_grip.set("opacity","1" if t<boarding_end else "0")
+  trav_grip.set("opacity","1")
+  boarding_errors.append(math.hypot(tx+520-bx,ty+320-by-20))
+  if t<boarding_end: boarding_errors.append(math.hypot(hx+1250-bx-100,hy+320-by-20))
  cue=next((e for e in speaker_cues if e["start"]<=t<e["end"]),None)
  target=840 if cue and cue["speaker"]=="traveler" else 1080 if cue and cue["speaker"]=="staff" else 960
  camera_x+=(target-camera_x)*0.12
@@ -190,5 +204,6 @@ assert all(step<=65 for step in max_steps.values()),max_steps
 assert reach_errors and max(reach_errors)<1e-6
 assert all((review/f"frame-{i:06}.png").is_file() for i in transfer_review)
 assert boarding_frames>0 and all(b[0]<=a[0] for a,b in zip(boarding_positions,boarding_positions[1:]))
-report={"boarding_pass_visible_frames":boarding_frames,"transfer_review_frames":len(transfer_review),"max_arm_segment_error":max(reach_errors),"max_palm_step_svg_units":max_steps,"traveler_contact_frames":len(traveler_errors),"traveler_anchor_error_max":max(traveler_errors),"staff_contact_frames":len(contact_errors),"staff_anchor_error_max":max(contact_errors),"camera_pan_range":max(camera_samples)-min(camera_samples),"review_keyframes":len(review_indices),"animation_frame_counts":counts,"frames":total,"traveler_grip_frames":sum(x[2] in ("traveler","in_transfer") for x in positions),"staff_grip_frames":sum(x[2] in ("staff","in_transfer") for x in positions),"handoff_frames":sum(x[2]=="in_transfer" for x in positions),"audio_duration_seconds":audio_duration,"duration_seconds":float(probe["format"]["duration"]),"resolution":"1920x1080","fps":25,"video_codec":"h264","audio_codec":"aac","bytes":video.stat().st_size,"sha256":hashlib.sha256(video.read_bytes()).hexdigest(),"status":"passed","limitations":["Stylized finger-line grip overlays, not anatomical finger articulation or physical contact simulation. Visual review pending."]}
+assert boarding_errors and max(boarding_errors)<.01
+report={"boarding_contact_max_error":max(boarding_errors),"boarding_pass_visible_frames":boarding_frames,"transfer_review_frames":len(transfer_review),"max_arm_segment_error":max(reach_errors),"max_palm_step_svg_units":max_steps,"traveler_contact_frames":len(traveler_errors),"traveler_anchor_error_max":max(traveler_errors),"staff_contact_frames":len(contact_errors),"staff_anchor_error_max":max(contact_errors),"camera_pan_range":max(camera_samples)-min(camera_samples),"review_keyframes":len(review_indices),"animation_frame_counts":counts,"frames":total,"traveler_grip_frames":sum(x[2] in ("traveler","in_transfer") for x in positions),"staff_grip_frames":sum(x[2] in ("staff","in_transfer") for x in positions),"handoff_frames":sum(x[2]=="in_transfer" for x in positions),"audio_duration_seconds":audio_duration,"duration_seconds":float(probe["format"]["duration"]),"resolution":"1920x1080","fps":25,"video_codec":"h264","audio_codec":"aac","bytes":video.stat().st_size,"sha256":hashlib.sha256(video.read_bytes()).hexdigest(),"status":"passed","limitations":["Stylized finger-line grip overlays, not anatomical finger articulation or physical contact simulation. Visual review pending."]}
 (out/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2));print(json.dumps(report,ensure_ascii=False))
