@@ -248,3 +248,9 @@ Daily English initial scope:
 ## Accepted PR #27 — legacy SVG baseline
 - Merge bb4f00d8b2f7486767de652dc56991e51c47b827; CI 50729729951 job 156540604547 success; 509 frames, 107 boarding-pass visible frames, 20.36s video; artifact 17406989469.
 - Boarding pass floats without hand attachment; user requested improved anime appearance and smoother movement. Preserve SVG baseline; next experimental track is 3D-to-2D anime rendering with Blender CPU first, no paid runner. Initial procedural prototype is not final artwork.
+
+
+## V28 CPU render technical checkpoint (visual acceptance pending)
+- Tested head 42755507679384f3152d14618cd01accd5647fcb; CI 50735778217, job 156559600334 success; artifact 17410586898.
+- Blender 4.0.2 Cycles CPU, 960x540, 64 samples, denoising off; render 33.409273158 s, peak RSS 268120 KiB; PNG 766904 bytes; reported SHA256 3b4988a33ab3fb33901fce4c1dc856a0c334018fdf80aaf47a3f4339342b68b0 (log evidence, not independently downloaded).
+- Procedural mannequin only; no production character, rig, animation or visual acceptance. Next: licensed anime character static render, then 3–5 s native skeletal motion; no paid runner. Four reusable character roles, shared rig, asset provenance/version/license/hash, generic lesson JSON timeline and separate human visual gate required. No batch production before visual acceptance.
