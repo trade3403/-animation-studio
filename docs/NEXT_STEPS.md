@@ -353,3 +353,8 @@ Start Daily English course data foundation. Do not build IELTS-only flows.
 ## Accepted PR #27 — legacy SVG baseline
 - Merge bb4f00d8b2f7486767de652dc56991e51c47b827; CI 50729729951 job 156540604547 success; 509 frames, 107 boarding-pass visible frames, 20.36s video; artifact 17406989469.
 - Boarding pass floats without hand attachment; user requested improved anime appearance and smoother movement. Preserve SVG baseline; next experimental track is 3D-to-2D anime rendering with Blender CPU first, no paid runner. Initial procedural prototype is not final artwork.
+
+
+## SVG track: accepted PR #29
+- Merge dfd55d879970f83bcd7df9335dd20543ab59fd21; CI 50733265119 job 156551821988 passed; 513 frames, 20.52s video / 20.516644s audio, 1080p25, 107 boarding pass frames, numerical boarding anchor error 1.14e-13 SVG units.
+- Visual acceptance pending; next SVG-only stage: native 30fps and time-based easing. Blender track remains independent.
