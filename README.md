@@ -273,3 +273,8 @@ Daily English initial scope:
 ## SVG track: accepted PR #33
 - Merge 92570c0adc185a1d61fb021652fdaee07408cde3; CI 50754047624 job 156617327388 success; 613 frames, 20.433333s video / 20.423764s audio, 1080p30; breathing ranges 3.59863/3.59885 SVG units; boarding anchor error 1.14e-13; SHA256 dff880eedab8beb1cb5d277c87d0a456b9b48005471e5c8a5ea4f47afc2531d1.
 - Procedural breathing only; visual acceptance pending. Next S34: differentiated faces, hair, clothing details and contour shading without changing IK anchors.
+
+
+## SVG track: accepted PR #34
+- Merge 099f62258c39d84f266c37e5477bc7ad155d6dd2; CI 50763963305 job 156649975096 success; 611 frames, 20.366984s video / 20.365714s audio, 1080p30, 1162576 bytes; SHA256 3afde767c8b7024f9ba4660b977285dd01b80ad4efde4fbb73c73ce243afa295.
+- Refined character art rendered; proportions unchanged and visual approval pending. Next S35: layered airport environment motion, retaining character anchors.
