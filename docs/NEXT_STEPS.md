@@ -285,3 +285,10 @@ Start Daily English course data foundation. Do not build IELTS-only flows.
 - Add frame-level checks for prop continuity, hand pose activation and bounded transforms.
 - Render an airport MP4 preview; verify media streams, duration and decode.
 - Review selected frames for clipping and alignment before calling visual acceptance.
+
+
+## Accepted PR #17 — finger grip preview
+- Merge: e3c9bf9da2614f79ad433f80617074dc543b85aa; CI 50700968058, job 156449507566 passed.
+- 508 frames, 117 traveler grip frames, 404 staff grip frames, 13 transfer frames; 1080p25 H264/AAC; video 20.32s, source audio 20.307664s; 527616 bytes; artifact 17396551146.
+- Audio truncation regression corrected. Stylized grip overlays only; visual review pending.
+- Next: integrate mouth, blink, nod, arm and prop animation in one renderer, with full audio coverage and regression checks.
