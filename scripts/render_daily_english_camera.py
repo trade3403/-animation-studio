@@ -86,6 +86,24 @@ def smoothstep(q):
 def mix(a,b,q):
  return tuple(x+(y-x)*q for x,y in zip(a,b))
 speaker_cues=json.loads((out/"speaker-cues.json").read_text())
+# eSpeak IPA provides phoneme identity, not timestamps. Equal-duration allocation
+# within each actual dialogue cue is explicitly an approximation.
+import unicodedata
+def phoneme_visemes(text):
+ ipa=subprocess.check_output(["espeak-ng","-q","--ipa","-v","en-us",text],text=True)
+ result=[]
+ for ch in unicodedata.normalize("NFD",ipa):
+  if ch in "pbm": result.append("closed")
+  elif ch in "fv": result.append("teeth")
+  elif ch in "uwʊoɔ": result.append("round")
+  elif ch in "æɑaʌəɐɒ": result.append("wide")
+  elif ch in "iɪeɛj": result.append("small")
+  elif ch.isalpha(): result.append("small")
+ if not result: raise ValueError("empty phoneme sequence")
+ return result
+lesson_lines={d["id"]:d["text"] for d in json.loads(Path(a.lesson).read_text())["dialogue"]}
+viseme_sequences={e["dialogue_id"]:phoneme_visemes(lesson_lines[e["dialogue_id"]]) for e in speaker_cues}
+(out/"viseme-cues.json").write_text(json.dumps({"method":"espeak IPA with uniform cue allocation; not forced alignment","sequences":viseme_sequences},indent=2))
 boarding_cue=next(e for e in speaker_cues if e["dialogue_id"]=="d7")
 boarding_start=boarding_cue["start"]+.15
 boarding_end=boarding_cue["end"]
@@ -93,7 +111,7 @@ assert boarding_end>boarding_start
 camera_x=960.0
 camera_samples=[]
 body_samples={"traveler":[],"staff":[]}
-mouth_shapes={"closed":0,"small":0,"wide":0,"round":0}
+mouth_shapes={"closed":0,"small":0,"wide":0,"round":0,"teeth":0}
 mouth_level={"staff":0.0,"traveler":0.0}
 body_nodes={role:[e for e in nodes[role] if e.tag==ns+"path"] for role in ("traveler","staff")}
 # Only torso silhouette moves; fixed legs and world-space palms remain stable.
@@ -123,9 +141,14 @@ for i,state in enumerate(states):
   mouth_level[role]+=(target_level-mouth_level[role])*(1-math.exp(-1/(fps*.045)))
   level=mouth_level[role] if m["speaker"]==role else 0.0
   shape="closed" if level<.06 else "small" if level<.28 else "round" if level>.72 else "wide"
+  active_cue=next((e for e in speaker_cues if e["speaker"]==role and e["start"]<=t<e["end"]),None)
+  if active_cue and level>=.06:
+   seq=viseme_sequences[active_cue["dialogue_id"]]
+   idx=min(len(seq)-1,int((t-active_cue["start"])/(active_cue["end"]-active_cue["start"])*len(seq)))
+   shape=seq[idx]
   mouth_shapes[shape]+=1
   half=7 if shape=="round" else 12
-  depth=2+14*level
+  depth=3 if shape=="teeth" else 2+14*level
   node=nodes[role+"-mouth"]
   node.set("d",f"M{52-half} 108 Q52 {106-depth*.18:.3f} {52+half} 105 Q52 {109+depth:.3f} {52-half} 108" if shape!="closed" else "M40 108 Q52 116 64 105")
   node.set("fill","#713c40" if shape!="closed" else "none")
@@ -272,5 +295,5 @@ assert all(phase_rank[b]>=phase_rank[a] for a,b in zip(boarding_phases,boarding_
 assert all(p in boarding_phases for p in phase_rank)
 assert boarding_review and all((review/f"frame-{i:06}.png").is_file() for i in boarding_review)
 assert sum(mouth_shapes.values())==2*total and mouth_shapes["closed"]>0 and sum(mouth_shapes[k]>0 for k in ("small","wide","round"))>=2
-report={"mouth_shape_frames":mouth_shapes,"mouth_method":"smoothed RMS approximation; not phoneme alignment","boarding_phase_frames":{p:boarding_phases.count(p) for p in phase_rank},"boarding_review_frames":len(boarding_review),"environment_layer_ranges":layer_ranges,"breathing_range_svg_units":body_ranges,"far_layer_offset_range":max(parallax_samples)-min(parallax_samples),"far_layer_relative_camera_motion":.28,"boarding_contact_max_error":max(boarding_errors),"boarding_pass_visible_frames":boarding_frames,"transfer_review_frames":len(transfer_review),"max_arm_segment_error":max(reach_errors),"max_palm_step_svg_units":max_steps,"traveler_contact_frames":len(traveler_errors),"traveler_anchor_error_max":max(traveler_errors),"staff_contact_frames":len(contact_errors),"staff_anchor_error_max":max(contact_errors),"camera_pan_range":max(camera_samples)-min(camera_samples),"review_keyframes":len(review_indices),"animation_frame_counts":counts,"frames":total,"traveler_grip_frames":sum(x[2] in ("traveler","in_transfer") for x in positions),"staff_grip_frames":sum(x[2] in ("staff","in_transfer") for x in positions),"handoff_frames":sum(x[2]=="in_transfer" for x in positions),"audio_duration_seconds":audio_duration,"duration_seconds":float(probe["format"]["duration"]),"resolution":"1920x1080","fps":fps,"video_codec":"h264","audio_codec":"aac","bytes":video.stat().st_size,"sha256":hashlib.sha256(video.read_bytes()).hexdigest(),"status":"passed","limitations":["Stylized finger-line grip overlays, not anatomical finger articulation or physical contact simulation. Visual review pending."]}
+report={"mouth_shape_frames":mouth_shapes,"mouth_method":"espeak IPA cue allocation with RMS gating; not forced alignment","boarding_phase_frames":{p:boarding_phases.count(p) for p in phase_rank},"boarding_review_frames":len(boarding_review),"environment_layer_ranges":layer_ranges,"breathing_range_svg_units":body_ranges,"far_layer_offset_range":max(parallax_samples)-min(parallax_samples),"far_layer_relative_camera_motion":.28,"boarding_contact_max_error":max(boarding_errors),"boarding_pass_visible_frames":boarding_frames,"transfer_review_frames":len(transfer_review),"max_arm_segment_error":max(reach_errors),"max_palm_step_svg_units":max_steps,"traveler_contact_frames":len(traveler_errors),"traveler_anchor_error_max":max(traveler_errors),"staff_contact_frames":len(contact_errors),"staff_anchor_error_max":max(contact_errors),"camera_pan_range":max(camera_samples)-min(camera_samples),"review_keyframes":len(review_indices),"animation_frame_counts":counts,"frames":total,"traveler_grip_frames":sum(x[2] in ("traveler","in_transfer") for x in positions),"staff_grip_frames":sum(x[2] in ("staff","in_transfer") for x in positions),"handoff_frames":sum(x[2]=="in_transfer" for x in positions),"audio_duration_seconds":audio_duration,"duration_seconds":float(probe["format"]["duration"]),"resolution":"1920x1080","fps":fps,"video_codec":"h264","audio_codec":"aac","bytes":video.stat().st_size,"sha256":hashlib.sha256(video.read_bytes()).hexdigest(),"status":"passed","limitations":["Stylized finger-line grip overlays, not anatomical finger articulation or physical contact simulation. Visual review pending."]}
 (out/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2));print(json.dumps(report,ensure_ascii=False))
