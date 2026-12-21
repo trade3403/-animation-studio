@@ -187,3 +187,10 @@ Daily English initial scope:
 - 508 frames, 117 traveler grip frames, 404 staff grip frames, 13 transfer frames; 1080p25 H264/AAC; video 20.32s, source audio 20.307664s; 527616 bytes; artifact 17396551146.
 - Audio truncation regression corrected. Stylized grip overlays only; visual review pending.
 - Next: integrate mouth, blink, nod, arm and prop animation in one renderer, with full audio coverage and regression checks.
+
+
+## Accepted PR #18 — unified airport animation
+- Merge 8c8e1b220aa1d8049c6636f7ce11364433e31729; CI 50704104247 job 156459505935 success.
+- 502 frames, mouth 264, blink 18, nod 48, arm 40, transfer 12; video 20.08s, source audio 20.063855s; 1080p25 H264/AAC; 558145 bytes; artifact 17397686537 (533023 bytes).
+- Procedural preview; visual review and anatomical contact pending.
+- Next: speaker-focused eased camera framing and visual review keyframes, preserving full audio and subtitles.
