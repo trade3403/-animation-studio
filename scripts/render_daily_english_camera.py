@@ -93,6 +93,8 @@ assert boarding_end>boarding_start
 camera_x=960.0
 camera_samples=[]
 body_samples={"traveler":[],"staff":[]}
+mouth_shapes={"closed":0,"small":0,"wide":0,"round":0}
+mouth_level={"staff":0.0,"traveler":0.0}
 body_nodes={role:[e for e in nodes[role] if e.tag==ns+"path"] for role in ("traveler","staff")}
 # Only torso silhouette moves; fixed legs and world-space palms remain stable.
 torso={role:next(e for e in body_nodes[role] if e.get("fill")==("url(#coat)" if role=="traveler" else "url(#uniform)")) for role in body_nodes}
@@ -117,7 +119,16 @@ for i,state in enumerate(states):
   speaking=m["mouth_open"] and m["speaker"]==role
   blink=any(e["type"]=="blink" and e["target"]==role and e["start"]<=t<e["end"] for e in expressive)
   nod=any(e["type"]=="gesture" and e["target"]==role and e["start"]<=t<e["end"] for e in expressive)
-  nodes[role+"-mouth"].set("d","M40 108 Q52 108 64 105 Q52 125 40 108" if speaking else "M40 108 Q52 116 64 105")
+  target_level=min(1.0,m["energy"]*1.8) if m["speaker"]==role and speaking else 0.0
+  mouth_level[role]+=(target_level-mouth_level[role])*(1-math.exp(-1/(fps*.045)))
+  level=mouth_level[role] if m["speaker"]==role else 0.0
+  shape="closed" if level<.06 else "small" if level<.28 else "round" if level>.72 else "wide"
+  mouth_shapes[shape]+=1
+  half=7 if shape=="round" else 12
+  depth=2+14*level
+  node=nodes[role+"-mouth"]
+  node.set("d",f"M{52-half} 108 Q52 {106-depth*.18:.3f} {52+half} 105 Q52 {109+depth:.3f} {52-half} 108" if shape!="closed" else "M40 108 Q52 116 64 105")
+  node.set("fill","#713c40" if shape!="closed" else "none")
   nodes[role+"-eyes"].set("transform","translate(0 61) scale(1 .12) translate(0 -61)" if blink else "")
   nodes[role+"-head"].set("transform",f"translate(0 {offsets[role]:.4f}) rotate({-2.5*math.sin(t*7) if nod else .5*math.sin(t*2):.3f} 0 130)")
   counts["mouth"]+=int(speaking);counts["blink"]+=int(blink);counts["nod"]+=int(nod)
@@ -260,5 +271,6 @@ phase_rank={"shared":0,"release":1,"traveler":2}
 assert all(phase_rank[b]>=phase_rank[a] for a,b in zip(boarding_phases,boarding_phases[1:]))
 assert all(p in boarding_phases for p in phase_rank)
 assert boarding_review and all((review/f"frame-{i:06}.png").is_file() for i in boarding_review)
-report={"boarding_phase_frames":{p:boarding_phases.count(p) for p in phase_rank},"boarding_review_frames":len(boarding_review),"environment_layer_ranges":layer_ranges,"breathing_range_svg_units":body_ranges,"far_layer_offset_range":max(parallax_samples)-min(parallax_samples),"far_layer_relative_camera_motion":.28,"boarding_contact_max_error":max(boarding_errors),"boarding_pass_visible_frames":boarding_frames,"transfer_review_frames":len(transfer_review),"max_arm_segment_error":max(reach_errors),"max_palm_step_svg_units":max_steps,"traveler_contact_frames":len(traveler_errors),"traveler_anchor_error_max":max(traveler_errors),"staff_contact_frames":len(contact_errors),"staff_anchor_error_max":max(contact_errors),"camera_pan_range":max(camera_samples)-min(camera_samples),"review_keyframes":len(review_indices),"animation_frame_counts":counts,"frames":total,"traveler_grip_frames":sum(x[2] in ("traveler","in_transfer") for x in positions),"staff_grip_frames":sum(x[2] in ("staff","in_transfer") for x in positions),"handoff_frames":sum(x[2]=="in_transfer" for x in positions),"audio_duration_seconds":audio_duration,"duration_seconds":float(probe["format"]["duration"]),"resolution":"1920x1080","fps":fps,"video_codec":"h264","audio_codec":"aac","bytes":video.stat().st_size,"sha256":hashlib.sha256(video.read_bytes()).hexdigest(),"status":"passed","limitations":["Stylized finger-line grip overlays, not anatomical finger articulation or physical contact simulation. Visual review pending."]}
+assert sum(mouth_shapes.values())==2*total and mouth_shapes["closed"]>0 and sum(mouth_shapes[k]>0 for k in ("small","wide","round"))>=2
+report={"mouth_shape_frames":mouth_shapes,"mouth_method":"smoothed RMS approximation; not phoneme alignment","boarding_phase_frames":{p:boarding_phases.count(p) for p in phase_rank},"boarding_review_frames":len(boarding_review),"environment_layer_ranges":layer_ranges,"breathing_range_svg_units":body_ranges,"far_layer_offset_range":max(parallax_samples)-min(parallax_samples),"far_layer_relative_camera_motion":.28,"boarding_contact_max_error":max(boarding_errors),"boarding_pass_visible_frames":boarding_frames,"transfer_review_frames":len(transfer_review),"max_arm_segment_error":max(reach_errors),"max_palm_step_svg_units":max_steps,"traveler_contact_frames":len(traveler_errors),"traveler_anchor_error_max":max(traveler_errors),"staff_contact_frames":len(contact_errors),"staff_anchor_error_max":max(contact_errors),"camera_pan_range":max(camera_samples)-min(camera_samples),"review_keyframes":len(review_indices),"animation_frame_counts":counts,"frames":total,"traveler_grip_frames":sum(x[2] in ("traveler","in_transfer") for x in positions),"staff_grip_frames":sum(x[2] in ("staff","in_transfer") for x in positions),"handoff_frames":sum(x[2]=="in_transfer" for x in positions),"audio_duration_seconds":audio_duration,"duration_seconds":float(probe["format"]["duration"]),"resolution":"1920x1080","fps":fps,"video_codec":"h264","audio_codec":"aac","bytes":video.stat().st_size,"sha256":hashlib.sha256(video.read_bytes()).hexdigest(),"status":"passed","limitations":["Stylized finger-line grip overlays, not anatomical finger articulation or physical contact simulation. Visual review pending."]}
 (out/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2));print(json.dumps(report,ensure_ascii=False))
