@@ -15,7 +15,7 @@ for c in cues:
  if end-start>=0.8:
   gs=start+(end-start)*0.35
   ge=min(end,gs+0.42)
-  kind="passport_present" if speaker in ("traveler","guest") and c["dialogue_id"] in ("d2","d4") else "small_hand_gesture"
+  kind="passport_present" if speaker in ("traveler","guest") and c["dialogue_id"] == "d2" else "small_hand_gesture"
   angle=18 if kind=="passport_present" else 10
   events.append({"type":"arm_gesture","target":target,"gesture":kind,"start":round(gs,3),"end":round(ge,3),"rotation_degrees":angle})
 events.sort(key=lambda x:(x["start"],x["target"]))
