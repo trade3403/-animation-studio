@@ -61,6 +61,9 @@ root.remove(boarding)
 root.insert(list(root).index(trav_grip),boarding)
 boarding_frames=0
 boarding_errors=[]
+boarding_phases=[]
+boarding_review=set()
+boarding_release=.40
 boarding_positions=[]
 contact_errors=[]
 traveler_errors=[]
@@ -155,6 +158,8 @@ for i,state in enumerate(states):
   q=smoothstep((t-boarding_start)/(boarding_end-boarding_start))
   bx,by=955-85*q,600-20*q
   hx,hy=mix((hx,hy),(bx+100-1250,by+20-320),smoothstep((t-boarding_start+.48)/.48))
+  if t>=boarding_end:
+   hx,hy=mix((hx,hy),(-110,335),smoothstep((t-boarding_end)/boarding_release))
  palm_tracks["staff"].append((hx,hy))
  ss=(-95,260+offsets["staff"])
  ex,ey=elbow(ss,(hx,hy),180,140,-1)
@@ -175,7 +180,12 @@ for i,state in enumerate(states):
   boarding_positions.append((bx,by))
   boarding_frames+=1
   prop.set("opacity","0")
-  staff_grip.set("opacity","1" if t<boarding_end else "0")
+  staff_grip.set("opacity",f"{1-smoothstep((t-boarding_end)/.12):.3f}")
+  phase="shared" if t<boarding_end else "release" if t<boarding_end+boarding_release else "traveler"
+  boarding_phases.append(phase)
+  if abs(t-boarding_start)<.12 or abs(t-boarding_end)<.15 or abs(t-boarding_end-boarding_release)<.08:
+   boarding_review.add(i)
+   review_indices.add(i)
   trav_grip.set("opacity","1")
   boarding_errors.append(math.hypot(tx+520-bx,ty+320-by-20))
   if t<boarding_end: boarding_errors.append(math.hypot(hx+1250-bx-100,hy+320-by-20))
@@ -245,5 +255,10 @@ assert all(3<r<=3.6+1e-9 for r in body_ranges.values())
 assert all(len(v)==total and all(abs(b-a)<30 for a,b in zip(v,v[1:])) for v in layer_tracks.values())
 layer_ranges={k:max(v)-min(v) for k,v in layer_tracks.items()}
 assert all(v>0 for v in layer_ranges.values())
-report={"environment_layer_ranges":layer_ranges,"breathing_range_svg_units":body_ranges,"far_layer_offset_range":max(parallax_samples)-min(parallax_samples),"far_layer_relative_camera_motion":.28,"boarding_contact_max_error":max(boarding_errors),"boarding_pass_visible_frames":boarding_frames,"transfer_review_frames":len(transfer_review),"max_arm_segment_error":max(reach_errors),"max_palm_step_svg_units":max_steps,"traveler_contact_frames":len(traveler_errors),"traveler_anchor_error_max":max(traveler_errors),"staff_contact_frames":len(contact_errors),"staff_anchor_error_max":max(contact_errors),"camera_pan_range":max(camera_samples)-min(camera_samples),"review_keyframes":len(review_indices),"animation_frame_counts":counts,"frames":total,"traveler_grip_frames":sum(x[2] in ("traveler","in_transfer") for x in positions),"staff_grip_frames":sum(x[2] in ("staff","in_transfer") for x in positions),"handoff_frames":sum(x[2]=="in_transfer" for x in positions),"audio_duration_seconds":audio_duration,"duration_seconds":float(probe["format"]["duration"]),"resolution":"1920x1080","fps":fps,"video_codec":"h264","audio_codec":"aac","bytes":video.stat().st_size,"sha256":hashlib.sha256(video.read_bytes()).hexdigest(),"status":"passed","limitations":["Stylized finger-line grip overlays, not anatomical finger articulation or physical contact simulation. Visual review pending."]}
+assert boarding_phases and boarding_phases[0]=="shared" and boarding_phases[-1]=="traveler"
+phase_rank={"shared":0,"release":1,"traveler":2}
+assert all(phase_rank[b]>=phase_rank[a] for a,b in zip(boarding_phases,boarding_phases[1:]))
+assert all(p in boarding_phases for p in phase_rank)
+assert boarding_review and all((review/f"frame-{i:06}.png").is_file() for i in boarding_review)
+report={"boarding_phase_frames":{p:boarding_phases.count(p) for p in phase_rank},"boarding_review_frames":len(boarding_review),"environment_layer_ranges":layer_ranges,"breathing_range_svg_units":body_ranges,"far_layer_offset_range":max(parallax_samples)-min(parallax_samples),"far_layer_relative_camera_motion":.28,"boarding_contact_max_error":max(boarding_errors),"boarding_pass_visible_frames":boarding_frames,"transfer_review_frames":len(transfer_review),"max_arm_segment_error":max(reach_errors),"max_palm_step_svg_units":max_steps,"traveler_contact_frames":len(traveler_errors),"traveler_anchor_error_max":max(traveler_errors),"staff_contact_frames":len(contact_errors),"staff_anchor_error_max":max(contact_errors),"camera_pan_range":max(camera_samples)-min(camera_samples),"review_keyframes":len(review_indices),"animation_frame_counts":counts,"frames":total,"traveler_grip_frames":sum(x[2] in ("traveler","in_transfer") for x in positions),"staff_grip_frames":sum(x[2] in ("staff","in_transfer") for x in positions),"handoff_frames":sum(x[2]=="in_transfer" for x in positions),"audio_duration_seconds":audio_duration,"duration_seconds":float(probe["format"]["duration"]),"resolution":"1920x1080","fps":fps,"video_codec":"h264","audio_codec":"aac","bytes":video.stat().st_size,"sha256":hashlib.sha256(video.read_bytes()).hexdigest(),"status":"passed","limitations":["Stylized finger-line grip overlays, not anatomical finger articulation or physical contact simulation. Visual review pending."]}
 (out/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2));print(json.dumps(report,ensure_ascii=False))
