@@ -79,7 +79,9 @@ def main():
             rig=next(r for r in rigs if name in r.pose.bones)
             pb=rig.pose.bones[name]
             bpy.context.view_layer.update()
-            current=(rig.matrix_world.to_3x3() @ (pb.tail-pb.head)).normalized()
+            child_role=role.replace("UpperArm","LowerArm")
+            child=rig.pose.bones[human[child_role]]
+            current=(rig.matrix_world.to_3x3() @ (child.head-pb.head)).normalized()
             desired=Vector(direction).normalized()
             q=current.rotation_difference(desired)
             basis=(rig.matrix_world @ pb.matrix).to_quaternion()
@@ -90,8 +92,9 @@ def main():
             name=human[role]
             rig=next(r for r in rigs if name in r.pose.bones)
             pb=rig.pose.bones[name]
-            lateral=(rig.matrix_world.to_3x3() @ (pb.tail-pb.head)).normalized()
-            pose_direction(role,lateral*.28+Vector((0,0,-1)))
+            child=rig.pose.bones[human[role.replace("UpperArm","LowerArm")]]
+            lateral=(rig.matrix_world.to_3x3() @ (child.head-pb.head)).normalized()
+            pose_direction(role,lateral*.20+Vector((0,0,-1)))
     # Reframe from evaluated skinned vertices, not stale import bounds.
     bpy.context.view_layer.update()
     deps = bpy.context.evaluated_depsgraph_get()
@@ -121,6 +124,31 @@ def main():
     out = Path("artifacts-character").resolve()
     out.mkdir(exist_ok=True)
     image = out / "portrait.png"
+    # Render alpha silhouette to measure actual visible character, excluding invisible mesh bounds.
+    if spec.get("source","").endswith("/victoria.vrm"):
+        scene.render.film_transparent = True
+        scene.render.image_settings.color_mode = "RGBA"
+        scene.render.resolution_percentage = 25
+        scene.cycles.samples = 4
+        probe = out/"framing-probe.png"
+        scene.render.filepath = str(probe)
+        bpy.ops.render.render(write_still=True)
+        img = bpy.data.images.load(str(probe),check_existing=False)
+        w,h = img.size
+        pixels = list(img.pixels)
+        visible = [(i%w,i//w) for i in range(w*h) if pixels[4*i+3]>.5]
+        if not visible:
+            raise ValueError("Empty character silhouette")
+        x0,x1=min(x for x,y in visible),max(x for x,y in visible)
+        y0,y1=min(y for x,y in visible),max(y for x,y in visible)
+        scale=scene.camera.data.ortho_scale
+        scene.camera.location += scene.camera.matrix_world.to_3x3() @ Vector((((x0+x1+1)/2/w-.5)*scale,((y0+y1+1)/2/h-.5)*scale*720/1280,0))
+        scene.camera.data.ortho_scale *= max((x1-x0+1)/w/.80,(y1-y0+1)/h/.78)
+        bpy.data.images.remove(img)
+        scene.render.film_transparent = False
+        scene.render.image_settings.color_mode = "RGB"
+        scene.render.resolution_percentage = 100
+        scene.cycles.samples = 32
     scene.render.filepath = str(image)
     start = time.monotonic()
     bpy.ops.render.render(write_still=True)
