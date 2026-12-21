@@ -67,6 +67,31 @@ def main():
         lamp.data.energy = power * height**2
         lamp.data.size = height
         aim(lamp,target)
+    # Use world-space bone directions to lower arms without assuming local axes.
+    if spec.get("source","").endswith("/victoria.vrm"):
+        import struct
+        raw=asset.read_bytes()
+        n=struct.unpack_from("<I",raw,12)[0]
+        gltf=json.loads(raw[20:20+n])
+        human={b["bone"]:gltf["nodes"][b["node"]]["name"] for b in gltf["extensions"]["VRM"]["humanoid"]["humanBones"]}
+        def pose_direction(role, direction):
+            name=human[role]
+            rig=next(r for r in rigs if name in r.pose.bones)
+            pb=rig.pose.bones[name]
+            bpy.context.view_layer.update()
+            current=(rig.matrix_world.to_3x3() @ (pb.tail-pb.head)).normalized()
+            desired=Vector(direction).normalized()
+            q=current.rotation_difference(desired)
+            basis=(rig.matrix_world @ pb.matrix).to_quaternion()
+            pb.rotation_mode="QUATERNION"
+            pb.rotation_quaternion=pb.rotation_quaternion @ (basis.inverted() @ q @ basis)
+            bpy.context.view_layer.update()
+        for role in ("leftUpperArm","rightUpperArm"):
+            name=human[role]
+            rig=next(r for r in rigs if name in r.pose.bones)
+            pb=rig.pose.bones[name]
+            lateral=(rig.matrix_world.to_3x3() @ (pb.tail-pb.head)).normalized()
+            pose_direction(role,lateral*.28+Vector((0,0,-1)))
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
     scene.cycles.samples = 32
