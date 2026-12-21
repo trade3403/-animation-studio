@@ -350,3 +350,8 @@ Daily English initial scope:
 ## V28 conversation blocking checkpoint
 - Commit 4dc132247a8c290c2e39ae5bb92cab57403ef549; pair CI 50874794433 job 157030738037 and fixture CI 50874794595 success. Artifact 17471386019; MP4 SHA256 b25e179819189029d4bcfc7dcc1d7d6038c014cb9219dbc9823169d434ab2053 (CI evidence). Helper meshes excluded. Independent visual review pending.
 - Next: anatomical eye target tracking with bounded rotations and measured angular improvement. No audio or visual acceptance yet.
+
+
+## V28 gaze technical checkpoint
+- 7d1f001cf2561065abcd14c98a0ddb9af28fc4ea: pair CI 50880040333 job 157048972534 and fixture 50880040259 success. Artifact 17471983022; CI MP4 SHA256 07cf07a73b756a42ba8c92ff6bc48492f0e0bd1faec787b79db3778d8d88c216. Bounded gaze diagnostics passed; visual eye contact and independent artifact review pending.
+- Next: native blink shape-key discovery and animation, fail closed on missing morphs.
