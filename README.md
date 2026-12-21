@@ -253,3 +253,8 @@ Daily English initial scope:
 ## SVG track: accepted PR #29
 - Merge dfd55d879970f83bcd7df9335dd20543ab59fd21; CI 50733265119 job 156551821988 passed; 513 frames, 20.52s video / 20.516644s audio, 1080p25, 107 boarding pass frames, numerical boarding anchor error 1.14e-13 SVG units.
 - Visual acceptance pending; next SVG-only stage: native 30fps and time-based easing. Blender track remains independent.
+
+
+## SVG track: accepted PR #30
+- Merge 0db857b5d05d73d0b3fc6b2cfb244061efcd01df; CI 50735669188 job 156559288378 success; native 30fps, 609 frames, 20.30s video / 20.296054s audio, 1080p H264/AAC, 946737 bytes, SHA256 37a421754ca8c0b5706a897f8496f9de6105d6bcb441bdc2f4e2a8d1b9acad32.
+- 60fps and visual acceptance pending. Next SVG-only stage: improve dimensional lighting and character materials; preserve Blender track.
