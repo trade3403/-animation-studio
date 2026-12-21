@@ -140,7 +140,11 @@ def main():
             if keys in seen:
                 continue
             seen.add(keys)
-            candidates=[k for k in keys.key_blocks if k!=keys.reference_key and ("blink" in k.name.lower() or "eye_close" in k.name.lower())]
+            print("Native morph inventory:",index,obj.name,[k.name for k in keys.key_blocks])
+            def blink_name(name):
+                n=name.lower().replace("_","").replace(".","").replace("-","")
+                return any(token in n for token in ("blink","eyeclose","eyeclosed","closeeye","まばたき","瞬き","目閉じ","閉じ目"))
+            candidates=[k for k in keys.key_blocks if k!=keys.reference_key and blink_name(k.name)]
             bilateral=[k for k in candidates if k.name.lower().replace("_","").replace(".","").endswith("blink")]
             if bilateral:
                 candidates=bilateral[:1]
@@ -148,7 +152,7 @@ def main():
                 candidates=[k for k in candidates if not any(s in k.name.lower() for s in ("happy","joy","angry","sad","smile"))]
             targets.extend((obj,k) for k in candidates)
         if not targets:
-            raise ValueError("No native blink morph found for character "+str(index))
+            raise ValueError("No native blink morph found for character "+str(index)+"; inspect Native morph inventory and VRM expression mapping before selecting a morph")
         centers=(34,113) if index==0 else (58,135)
         for obj,key in targets:
             for frame in range(1,151):
