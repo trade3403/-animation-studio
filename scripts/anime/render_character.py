@@ -174,7 +174,45 @@ def main():
                     tree.links.new(source,adjust.inputs["Color"])
                     tree.links.new(adjust.outputs["Color"],color)
                 lighting_report["materials_adjusted"] += 1
-        lighting_report["mode"]="textured contrast lighting candidate; not cel shading"
+        # Convert imported unlit emission leaves while preserving surrounding alpha/mix graph.
+        # Quantized normal/light dot product gives CPU-compatible two-band cel shading.
+        lighting_report["graphs"] = []
+        converted = 0
+        for mat in sorted(materials,key=lambda m:m.name):
+            tree=mat.node_tree
+            lighting_report["graphs"].append({"material":mat.name,"nodes":[n.type for n in tree.nodes]})
+            for node in list(tree.nodes):
+                if node.type != "EMISSION":
+                    continue
+                color=node.inputs["Color"]
+                source=color.links[0].from_socket if color.is_linked else None
+                normal=tree.nodes.new("ShaderNodeNewGeometry")
+                dot=tree.nodes.new("ShaderNodeVectorMath")
+                dot.operation="DOT_PRODUCT"
+                tree.links.new(normal.outputs["Normal"],dot.inputs[0])
+                dot.inputs[1].default_value=tuple((facing-side*.7+Vector((0,0,.65))).normalized())
+                ramp=tree.nodes.new("ShaderNodeValToRGB")
+                ramp.color_ramp.interpolation="CONSTANT"
+                ramp.color_ramp.elements[0].position=0
+                ramp.color_ramp.elements[0].color=(.56,.60,.72,1)
+                ramp.color_ramp.elements[1].position=.38
+                ramp.color_ramp.elements[1].color=(1,1,1,1)
+                tree.links.new(dot.outputs["Value"],ramp.inputs[0])
+                mix=tree.nodes.new("ShaderNodeMixRGB")
+                mix.blend_type="MULTIPLY"
+                mix.inputs[0].default_value=1
+                if source is not None:
+                    tree.links.new(source,mix.inputs[1])
+                else:
+                    mix.inputs[1].default_value=tuple(color.default_value)
+                tree.links.new(ramp.outputs["Color"],mix.inputs[2])
+                tree.links.new(mix.outputs[0],color)
+                converted+=1
+        lighting_report["cel_emission_converted"]=converted
+        lighting_report["mode"]="two-band normal-based textured cel candidate"
+        print(json.dumps(lighting_report,ensure_ascii=False))
+        if converted==0:
+            raise ValueError("No emission material converted; inspect logged node graphs")
         scene.view_settings.exposure = -.25
     (out/"lighting.json").write_text(json.dumps(lighting_report,indent=2))
     scene.render.filepath = str(image)
