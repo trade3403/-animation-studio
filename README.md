@@ -330,3 +330,8 @@ Daily English initial scope:
 - Commit ed5e6407467fbc6ff12883f8ab4a54e7b43daea1; CI 50842347506 job 156917551975 success; female and fixture regression 50842306461 / 50842306139 success on feaa3ed8.
 - Artifact 17456630622 independently verified PNG and MP4 SHA256 5eb262bdb47242d7802b726771292e07337d5e7dc0b3f2534273123272afe721; ffprobe 1280x720 30 FPS 90 frames 3 s. Ren 91 bones, 4 meshes, portrait 1.795394052 s. Static inspection: youthful male, hoodie and trousers, full-body front view, stiff pose; production visual approval pending.
 - Next shared-scene two-character 150-frame preview.
+
+
+## V28 rig export regression checkpoint
+- 78c68f9d019c715cef3a2e14edfcfc65de391b2d: fixture 50848207431, female 50848207729, male 50848207464 all completed successfully. d4b8a77e5544587c399a366a01be7eb1bbcae514: fixture 50848214977 success. These are workflow status checks, not proof of pair rendering or save-rig branch coverage.
+- Pair-specific validation remains pending; no visual acceptance claimed.
