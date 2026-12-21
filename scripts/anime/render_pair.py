@@ -1,7 +1,7 @@
 """Compose verified prepared Blender scenes; no image compositing of characters."""
 import bpy,sys,math,json,hashlib,time
 from pathlib import Path
-from mathutils import Vector
+from mathutils import Vector, Matrix, Quaternion
 
 def main():
     args=sys.argv[sys.argv.index("--")+1:]
@@ -33,7 +33,7 @@ def main():
     print("Excluded non-character meshes:",excluded)
     for o in second:
         scene.collection.objects.link(o)
-    def place(objects,offset):
+    def place(objects,offset,yaw):
         members=set(objects)
         rigs=[o for o in objects if o.type=="ARMATURE"]
         meshes=[o for o in objects if o.type=="MESH"]
@@ -46,6 +46,13 @@ def main():
         for o in objects:
             if o.parent not in members:
                 o.location+=shift
+        bpy.context.view_layer.update()
+        pivot=Vector((offset,0,0))
+        turn=Matrix.Translation(pivot) @ Matrix.Rotation(math.radians(yaw),4,"Z") @ Matrix.Translation(-pivot)
+        for o in objects:
+            if o.parent not in members:
+                o.matrix_world=turn @ o.matrix_world
+        bpy.context.view_layer.update()
         for rig in rigs:
             action=rig.animation_data.action if rig.animation_data else None
             if action:
@@ -55,8 +62,8 @@ def main():
                             v.x=1+(v.x-1)*149/89
                     curve.update()
         return rigs,hi.z-lo.z
-    r1,h1=place(first,-.65)
-    r2,h2=place(second,.65)
+    r1,h1=place(first,-.65,-28)
+    r2,h2=place(second,.65,28)
     assert set(r1).isdisjoint(r2)
     height=max(h1,h2)
     target=Vector((0,0,height/2))
@@ -70,6 +77,24 @@ def main():
     out.mkdir(exist_ok=True)
     frames=out/"frames"
     frames.mkdir(exist_ok=True)
+    # Alternating speaker/listener gestures on the shared timeline.
+    for index,rigs in enumerate((r1,r2)):
+        for rig in rigs:
+            for role,amplitude in (("J_Bip_C_Head",10),("J_Bip_R_UpperArm",8)):
+                pb=rig.pose.bones.get(role)
+                if pb is None:
+                    continue
+                scene.frame_set(1)
+                base=pb.rotation_quaternion.copy()
+                axis=(rig.matrix_world @ pb.matrix).to_quaternion().inverted() @ Vector((1,0,0))
+                for frame in range(1,151):
+                    t=(frame-1)/149
+                    active=math.sin(math.pi*max(0,min(1,2*t-index)))**2
+                    angle=math.radians(amplitude)*active*math.sin(4*math.pi*t)
+                    pb.rotation_mode="QUATERNION"
+                    pb.rotation_quaternion=base @ Quaternion(axis,angle)
+                    pb.keyframe_insert(data_path="rotation_quaternion",frame=frame)
+    (out/"conversation.json").write_text(json.dumps({"body_yaw_degrees":[-28,28],"speaker_windows":[[1,75],[76,150]],"audio":False,"eye_contact_verified":False},indent=2))
     samples=[]
     for frame in (1,38,75,112,150):
         scene.frame_set(frame)
