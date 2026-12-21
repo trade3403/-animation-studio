@@ -1,0 +1,87 @@
+"""Import a verified, locally supplied GLB character for a real CPU portrait.
+Run: blender -b --python-exit-code 1 --python scripts/anime/render_character.py -- manifest.json
+No fallback mannequin; missing or unapproved assets fail closed.
+"""
+import bpy
+import hashlib
+import json
+import math
+import resource
+import sys
+import time
+from pathlib import Path
+from mathutils import Vector
+
+def main():
+    manifest = Path(sys.argv[sys.argv.index("--") + 1]).resolve()
+    spec = json.loads(manifest.read_text())
+    for key in ("source", "version", "license", "sha256", "file"):
+        if not isinstance(spec.get(key), str) or not spec[key].strip():
+            raise ValueError("Missing asset provenance: " + key)
+    if spec.get("commercial_use_reviewed") is not True or spec.get("redistribution_reviewed") is not True:
+        raise ValueError("Asset rights review required")
+    asset = (manifest.parent / spec["file"]).resolve()
+    if not asset.is_relative_to(manifest.parent) or asset.suffix.lower() != ".glb":
+        raise ValueError("Expected local GLB within asset directory")
+    if hashlib.sha256(asset.read_bytes()).hexdigest() != spec["sha256"]:
+        raise ValueError("Asset digest mismatch")
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.gltf(filepath=str(asset))
+    scene = bpy.context.scene
+    meshes = [o for o in scene.objects if o.type == "MESH"]
+    rigs = [o for o in scene.objects if o.type == "ARMATURE"]
+    if not meshes or not rigs or not any(m.type == "ARMATURE" and m.object in rigs for o in meshes for m in o.modifiers):
+        raise ValueError("Expected skinned character with armature")
+    bpy.context.view_layer.update()
+    points = [o.matrix_world @ Vector(c) for o in meshes for c in o.bound_box]
+    lo = Vector(tuple(min(p[i] for p in points) for i in range(3)))
+    hi = Vector(tuple(max(p[i] for p in points) for i in range(3)))
+    height = hi.z - lo.z
+    if not math.isfinite(height) or height <= 0:
+        raise ValueError("Invalid character bounds")
+    center = (lo + hi) / 2
+    target = Vector((center.x, center.y, lo.z + height * .72))
+    def aim(obj, point):
+        obj.rotation_euler = (point - obj.location).to_track_quat("-Z", "Y").to_euler()
+    # Manifest defines model-facing horizontal direction; no guessed orientation.
+    facing = Vector(spec["front"])
+    if abs(facing.z) > .001 or facing.length < .01:
+        raise ValueError("Invalid horizontal front vector")
+    facing.normalize()
+    side = Vector((-facing.y, facing.x, 0))
+    bpy.ops.object.camera_add(location=target + height * (facing * 1.65 + side * .18 + Vector((0,0,.06))))
+    scene.camera = bpy.context.object
+    aim(scene.camera, target)
+    scene.camera.data.type = "ORTHO"
+    scene.camera.data.ortho_scale = height * .95
+    scene.camera.data.clip_end = max(100, height * 10)
+    scene.world = bpy.data.worlds.new("Portrait world")
+    scene.world.use_nodes = True
+    scene.world.node_tree.nodes["Background"].inputs[0].default_value = (.65,.73,.85,1)
+    scene.world.node_tree.nodes["Background"].inputs[1].default_value = .35
+    for direction, power in [(facing-side*.7, 350), (facing+side, 150), (-facing, 250)]:
+        bpy.ops.object.light_add(type="AREA", location=target + height*(direction + Vector((0,0,.65))))
+        lamp = bpy.context.object
+        lamp.data.energy = power * height**2
+        lamp.data.size = height
+        aim(lamp,target)
+    scene.render.engine = "CYCLES"
+    scene.cycles.device = "CPU"
+    scene.cycles.samples = 32
+    scene.cycles.use_denoising = False
+    scene.render.resolution_x = 1280
+    scene.render.resolution_y = 720
+    scene.render.resolution_percentage = 100
+    scene.render.image_settings.file_format = "PNG"
+    out = Path("artifacts-character").resolve()
+    out.mkdir(exist_ok=True)
+    image = out / "portrait.png"
+    scene.render.filepath = str(image)
+    start = time.monotonic()
+    bpy.ops.render.render(write_still=True)
+    report = {"asset_sha256":spec["sha256"],"license":spec["license"],"source":spec["source"],"version":spec["version"],"blender":bpy.app.version_string,"device":"CPU","resolution":[1280,720],"render_seconds":time.monotonic()-start,"peak_rss_kib":resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,"image_bytes":image.stat().st_size,"image_sha256":hashlib.sha256(image.read_bytes()).hexdigest(),"mesh_count":len(meshes),"bone_count":sum(len(r.data.bones) for r in rigs),"visual_acceptance":False,"material_policy":"preserve imported materials; toon quality requires review"}
+    (out/"report.json").write_text(json.dumps(report,indent=2))
+    print(json.dumps(report))
+
+if __name__ == "__main__":
+    main()
