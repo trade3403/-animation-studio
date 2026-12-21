@@ -1,0 +1,26 @@
+name: V28 anime CPU preview
+on:
+  pull_request:
+    paths:
+      - 'scripts/anime/**'
+      - '.github/workflows/anime-cpu-preview.yml'
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y blender
+          blender --version
+      - name: Render CPU preview
+        run: blender -b --python-exit-code 1 --python scripts/anime/render_cpu_preview.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v28-anime-cpu-preview
+          path: artifacts-anime/
+          if-no-files-found: error
