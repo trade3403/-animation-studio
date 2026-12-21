@@ -26,7 +26,12 @@ prop=ET.SubElement(root,ns+"g",{"id":"passport-prop"})
 ET.SubElement(prop,ns+"rect",{"x":"0","y":"0","width":"48","height":"64","rx":"5","fill":"#7d4149","stroke":"#f0d7a6","stroke-width":"3"})
 ET.SubElement(prop,ns+"rect",{"x":"8","y":"9","width":"32","height":"3","fill":"#f0d7a6"})
 ET.SubElement(prop,ns+"circle",{"cx":"24","cy":"34","r":"8","fill":"none","stroke":"#f0d7a6","stroke-width":"2"})
-total=len(states);fps=25
+fps=25
+with __import__("wave").open(str(out/"audio/dialogue.wav")) as wav:
+ audio_duration=wav.getnframes()/wav.getframerate()
+total=math.ceil(audio_duration*fps)
+if not states or len(states)>total: raise SystemExit("invalid passport state timeline")
+states.extend([states[-1]]*(total-len(states)))
 handoffs=[e for e in json.loads((out/"arm-cues.json").read_text())["events"] if e["gesture"]=="passport_present"]
 positions=[]
 for i,state in enumerate(states):
@@ -51,6 +56,8 @@ probe=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams"
 v=next(x for x in probe["streams"] if x["codec_type"]=="video");aud=next(x for x in probe["streams"] if x["codec_type"]=="audio")
 assert (v["width"],v["height"],v["r_frame_rate"],v["codec_name"],aud["codec_name"])==(1920,1080,"25/1","h264","aac")
 assert int(v.get("nb_frames",0))==total
+assert abs(float(probe["format"]["duration"])-audio_duration)<=1/fps
+assert float(aud["duration"])>=audio_duration-1/fps
 subprocess.run(["ffmpeg","-v","error","-i",str(video),"-f","null","-"],check=True)
-report={"frames":total,"traveler_grip_frames":sum(x[2] in ("traveler","in_transfer") for x in positions),"staff_grip_frames":sum(x[2] in ("staff","in_transfer") for x in positions),"handoff_frames":sum(x[2]=="in_transfer" for x in positions),"duration_seconds":float(probe["format"]["duration"]),"resolution":"1920x1080","fps":25,"video_codec":"h264","audio_codec":"aac","bytes":video.stat().st_size,"sha256":hashlib.sha256(video.read_bytes()).hexdigest(),"status":"passed","limitations":["Stylized finger-line grip overlays, not anatomical finger articulation or physical contact simulation. Visual review pending."]}
+report={"frames":total,"traveler_grip_frames":sum(x[2] in ("traveler","in_transfer") for x in positions),"staff_grip_frames":sum(x[2] in ("staff","in_transfer") for x in positions),"handoff_frames":sum(x[2]=="in_transfer" for x in positions),"audio_duration_seconds":audio_duration,"duration_seconds":float(probe["format"]["duration"]),"resolution":"1920x1080","fps":25,"video_codec":"h264","audio_codec":"aac","bytes":video.stat().st_size,"sha256":hashlib.sha256(video.read_bytes()).hexdigest(),"status":"passed","limitations":["Stylized finger-line grip overlays, not anatomical finger articulation or physical contact simulation. Visual review pending."]}
 (out/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2));print(json.dumps(report,ensure_ascii=False))
