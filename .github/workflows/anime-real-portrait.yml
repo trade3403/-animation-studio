@@ -34,7 +34,7 @@ jobs:
           name: v28-candidate-provenance-quarantine
           path: candidate-review/
           if-no-files-found: error
-      - name: Fetch and verify CC0 Victoria Rubin candidate
+      - name: Fetch and verify Victoria Rubin candidate with embedded license
         run: |
           mkdir -p character-candidate
           curl --fail --location --retry 2 --max-time 120 https://raw.githubusercontent.com/lumaqube/App-Avatar/5348c8896d8fcb35439a1e90eae8cc0f3008a383/public/avatars/victoria.vrm -o character-candidate/victoria.glb
@@ -42,7 +42,8 @@ jobs:
           import hashlib,json,struct,pathlib
           p=pathlib.Path("character-candidate/victoria.glb")
           b=p.read_bytes()
-          expected="b1372131bdbf233f46320146d565f342a7e4f6f4b8f2aefb301f1a283ec07e1e"
+          expected="ad5750ce944b708155abb7ac6807e19d7f5e73a939f0ee32daf0539acfca57c0"
+          assert hashlib.sha1(b"blob "+str(len(b)).encode()+b"\x00"+b).hexdigest()=="59ce0ca7491836b08daf293f5933f0588da99c5e", "Git blob identity mismatch"
           print("Observed SHA256:", hashlib.sha256(b).hexdigest(), flush=True)
           print("Expected SHA256:", expected, flush=True)
           assert hashlib.sha256(b).hexdigest()==expected, "Candidate digest mismatch; provenance review required"
@@ -53,8 +54,14 @@ jobs:
           meta=g["extensions"]["VRM"]["meta"]
           print(json.dumps(meta,ensure_ascii=False))
           assert meta.get("allowedUserName")=="Everyone" and meta.get("commercialUssageName")=="Allow"
+          from urllib.parse import urlparse,parse_qs
+          rights=urlparse(meta["otherLicenseUrl"])
+          assert rights.scheme=="https" and rights.hostname=="hub.vroid.com" and rights.path=="/license"
+          terms=parse_qs(rights.query)
+          for k,v in {"corporate_commercial_use":"allow","personal_commercial_use":"profit","modification":"allow","redistribution":"allow","allowed_to_use_user":"everyone"}.items():
+              assert terms.get(k)==[v], k
           assert g.get("skins") and g.get("images")
-          spec={"source":"https://raw.githubusercontent.com/lumaqube/App-Avatar/5348c8896d8fcb35439a1e90eae8cc0f3008a383/public/avatars/victoria.vrm","author":"pixiv Inc. / VRoid Project","version":"beta AvatarSample_4; content pinned by SHA256","license":"CC0-1.0","license_source":"https://vroid.pixiv.help/hc/en-us/articles/360014900233","commercial_use_reviewed":True,"redistribution_reviewed":True,"file":p.name,"sha256":expected,"front":[0,-1,0]}
+          spec={"source":"https://raw.githubusercontent.com/lumaqube/App-Avatar/5348c8896d8fcb35439a1e90eae8cc0f3008a383/public/avatars/victoria.vrm","author":"pixiv Inc. / VRoid Project","version":"beta AvatarSample_4; content pinned by SHA256","license":"VRoid Hub embedded custom terms","license_source":meta["otherLicenseUrl"],"commercial_use_reviewed":True,"redistribution_reviewed":True,"file":p.name,"sha256":expected,"front":[0,-1,0]}
           p.with_name("manifest.json").write_text(json.dumps(spec,indent=2))
           PY
       - name: Render real rigged candidate
