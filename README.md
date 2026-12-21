@@ -314,3 +314,8 @@ Daily English initial scope:
 ## V28 outline checkpoint
 - Commit 96124d87345d9ac2948f5ee413aaba3b1ab54beb; CI 50825418567 job 156858601094 and regression 50825419085 job 156858603909 success. Artifact 17449405640; MP4 SHA256 567c011565ae0d9853aebc6dbadee92afffa34339f8e046198fd3fc50f2eeb3f (CI evidence; independent visual review pending).
 - Next: adult male candidate provenance, shared humanoid rig contract, then two-character native animation. Visual gate remains false.
+
+
+## V28 shared humanoid inspection checkpoint
+- Commit a7de15ff7e05491fc4d41adc923a091dca970172; CI 50830876742 job 156877462777 success; inventory artifact 17450677952. Victoria passes required humanoid roles and embedded rights checks; eight VRM paths discovered. Male identity and rights not yet verified.
+- Next inspect pinned ren, fumiriya and shibu candidates; no automatic production approval.
