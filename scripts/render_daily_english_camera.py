@@ -52,6 +52,12 @@ nodes={e.get("id"):e for e in root.iter() if e.get("id")}
 counts={"mouth":0,"blink":0,"nod":0,"arm":0}
 arm_events=json.loads((out/"arm-cues.json").read_text())["events"]
 positions=[]
+boarding=ET.SubElement(root,ns+"g",{"id":"boarding-pass","opacity":"0"})
+ET.SubElement(boarding,ns+"rect",{"width":"100","height":"40","rx":"4","fill":"#fffaf0","stroke":"#31576a","stroke-width":"2"})
+ET.SubElement(boarding,ns+"rect",{"width":"22","height":"40","fill":"#82b7c5"})
+ET.SubElement(boarding,ns+"path",{"d":"M32 10 H88 M32 20 H76 M32 30 H88","stroke":"#31576a","stroke-width":"3"})
+boarding_frames=0
+boarding_positions=[]
 contact_errors=[]
 traveler_errors=[]
 reach_errors=[]
@@ -73,6 +79,10 @@ def smoothstep(q):
 def mix(a,b,q):
  return tuple(x+(y-x)*q for x,y in zip(a,b))
 speaker_cues=json.loads((out/"speaker-cues.json").read_text())
+boarding_cue=next(e for e in speaker_cues if e["dialogue_id"]=="d7")
+boarding_start=boarding_cue["start"]+.15
+boarding_end=boarding_cue["end"]
+assert boarding_end>boarding_start
 camera_x=960.0
 camera_samples=[]
 review=out/"review";review.mkdir(exist_ok=True)
@@ -131,6 +141,15 @@ for i,state in enumerate(states):
  trav_grip.set("opacity","1" if owner in ("traveler","in_transfer") else "0")
  staff_grip.set("opacity","1" if owner in ("in_transfer","staff") else "0")
  positions.append((x,y,owner))
+ if t>=boarding_start:
+  q=smoothstep((t-boarding_start)/(boarding_end-boarding_start))
+  bx,by=1040-220*q,590-20*q
+  boarding.set("opacity","1")
+  boarding.set("transform",f"translate({bx:.3f} {by:.3f})")
+  boarding_positions.append((bx,by))
+  boarding_frames+=1
+  prop.set("opacity","0")
+  staff_grip.set("opacity","0")
  cue=next((e for e in speaker_cues if e["start"]<=t<e["end"]),None)
  target=840 if cue and cue["speaker"]=="traveler" else 1080 if cue and cue["speaker"]=="staff" else 960
  camera_x+=(target-camera_x)*0.12
@@ -170,5 +189,6 @@ max_steps={role:max(math.dist(a,b) for a,b in zip(track,track[1:])) for role,tra
 assert all(step<=65 for step in max_steps.values()),max_steps
 assert reach_errors and max(reach_errors)<1e-6
 assert all((review/f"frame-{i:06}.png").is_file() for i in transfer_review)
-report={"transfer_review_frames":len(transfer_review),"max_arm_segment_error":max(reach_errors),"max_palm_step_svg_units":max_steps,"traveler_contact_frames":len(traveler_errors),"traveler_anchor_error_max":max(traveler_errors),"staff_contact_frames":len(contact_errors),"staff_anchor_error_max":max(contact_errors),"camera_pan_range":max(camera_samples)-min(camera_samples),"review_keyframes":len(review_indices),"animation_frame_counts":counts,"frames":total,"traveler_grip_frames":sum(x[2] in ("traveler","in_transfer") for x in positions),"staff_grip_frames":sum(x[2] in ("staff","in_transfer") for x in positions),"handoff_frames":sum(x[2]=="in_transfer" for x in positions),"audio_duration_seconds":audio_duration,"duration_seconds":float(probe["format"]["duration"]),"resolution":"1920x1080","fps":25,"video_codec":"h264","audio_codec":"aac","bytes":video.stat().st_size,"sha256":hashlib.sha256(video.read_bytes()).hexdigest(),"status":"passed","limitations":["Stylized finger-line grip overlays, not anatomical finger articulation or physical contact simulation. Visual review pending."]}
+assert boarding_frames>0 and all(b[0]<=a[0] for a,b in zip(boarding_positions,boarding_positions[1:]))
+report={"boarding_pass_visible_frames":boarding_frames,"transfer_review_frames":len(transfer_review),"max_arm_segment_error":max(reach_errors),"max_palm_step_svg_units":max_steps,"traveler_contact_frames":len(traveler_errors),"traveler_anchor_error_max":max(traveler_errors),"staff_contact_frames":len(contact_errors),"staff_anchor_error_max":max(contact_errors),"camera_pan_range":max(camera_samples)-min(camera_samples),"review_keyframes":len(review_indices),"animation_frame_counts":counts,"frames":total,"traveler_grip_frames":sum(x[2] in ("traveler","in_transfer") for x in positions),"staff_grip_frames":sum(x[2] in ("staff","in_transfer") for x in positions),"handoff_frames":sum(x[2]=="in_transfer" for x in positions),"audio_duration_seconds":audio_duration,"duration_seconds":float(probe["format"]["duration"]),"resolution":"1920x1080","fps":25,"video_codec":"h264","audio_codec":"aac","bytes":video.stat().st_size,"sha256":hashlib.sha256(video.read_bytes()).hexdigest(),"status":"passed","limitations":["Stylized finger-line grip overlays, not anatomical finger articulation or physical contact simulation. Visual review pending."]}
 (out/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2));print(json.dumps(report,ensure_ascii=False))
