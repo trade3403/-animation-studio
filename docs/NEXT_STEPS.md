@@ -324,3 +324,9 @@ Start Daily English course data foundation. Do not build IELTS-only flows.
 - Merge 257077b9718230b2fc9dc362a3ca46e0d0a4e957; CI 50716738279 job 156499506687 success.
 - 507 frames, 111 traveler and 402 staff contact frames, max numerical anchor error 0.000575202 SVG units for each; 6 transfer frames; 20.28s video / 20.261224s audio; artifact 17402349591.
 - Numeric contact only; visual review pending. Next: ease approach/release transitions and measure frame-to-frame palm displacement.
+
+
+## Accepted PR #23 — hand motion easing
+- Merge 36b6c432ca7af2ecbfa0a9973256160122f025d6; CI 50719934984 job 156509579408 success.
+- 517 frames; maximum palm step 46.099142 SVG units for both roles; 6 transfer frames; 20.68s video / 20.655964s audio; artifact 17403623588.
+- Numerical motion checks passed; visual review pending. Next: constrain reach using two-link arm geometry and reduce the transfer distance to a reachable shared contact region.
