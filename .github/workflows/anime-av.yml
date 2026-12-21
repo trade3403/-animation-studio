@@ -1,0 +1,66 @@
+name: V28 audiovisual dialogue
+on:
+  push:
+    branches: ['feat/v28-anime-render-engine']
+    paths: ['.github/workflows/anime-av.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  mux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: v28-pair-preview
+          run-id: 50906435583
+          github-token: ${{ github.token }}
+          path: pair
+      - uses: actions/download-artifact@v4
+        with:
+          name: v28-offline-dialogue
+          run-id: 50921828489
+          github-token: ${{ github.token }}
+          path: speech
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - name: Verify inputs and build subtitles
+        run: |
+          echo '4ffa80217984eea850edfddc1a943f8b2695c87ed152541a45e53ca9d3f7c4ca  pair/pair.mp4' | sha256sum -c -
+          mkdir -p artifacts-av
+          python - <<'PY'
+          import json,pathlib,wave
+          p=pathlib.Path('artifacts-av')
+          t=json.load(open('speech/speech.json'))
+          assert t['duration']==5 and len(t['lines'])==2
+          with wave.open('speech/dialogue.wav') as w:
+              assert w.getnframes()==110250 and w.getframerate()==22050
+          def stamp(s):
+              ms=round(s*1000)
+              return f'{ms//3600000:02}:{ms//60000%60:02}:{ms//1000%60:02},{ms%1000:03}'
+          lines=[]
+          for i,(line,zh) in enumerate(zip(t['lines'],['请出示您的护照。','当然，给您。']),1):
+              assert 0<=line['start']<line['end']<=5
+              lines.append(f"{i}\n{stamp(line['start'])} --> {stamp(line['end'])}\n{line['text']}\n{zh}\n")
+          (p/'dialogue.srt').write_text('\n'.join(lines),encoding='utf-8')
+          PY
+      - name: Mux without re-encoding video
+        run: |
+          ffmpeg -v error -i pair/pair.mp4 -i speech/dialogue.wav -i artifacts-av/dialogue.srt -map 0:v:0 -map 1:a:0 -map 2:s:0 -c:v copy -c:a aac -c:s mov_text -metadata:s:s:0 language=eng -movflags +faststart artifacts-av/dialogue.mp4
+          ffprobe -v error -count_frames -show_streams -show_format -of json artifacts-av/dialogue.mp4 > artifacts-av/probe.json
+          python - <<'PY'
+          import json
+          p=json.load(open('artifacts-av/probe.json'))
+          v,a,s=p['streams']
+          assert v['codec_type']=='video' and v['nb_read_frames']=='150' and v['avg_frame_rate']=='30/1'
+          assert (v['width'],v['height'])==(1280,720)
+          assert a['codec_type']=='audio' and a['sample_rate']=='22050'
+          assert s['codec_type']=='subtitle'
+          assert abs(float(p['format']['duration'])-5)<.1
+          PY
+          cp speech/speech.json artifacts-av/
+          sha256sum artifacts-av/dialogue.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v28-audiovisual-dialogue
+          path: artifacts-av/
+          if-no-files-found: error
