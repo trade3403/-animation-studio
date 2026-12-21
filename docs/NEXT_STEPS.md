@@ -388,3 +388,8 @@ Start Daily English course data foundation. Do not build IELTS-only flows.
 ## SVG track: accepted PR #35
 - Merge ebf606e52040ae39ccdf9214c388df00fc068746; CI 50771869648 job 156676302232 success; 615 frames, 20.5s video / 20.493424s audio, 1080p30, 1250606 bytes; SHA256 fc59fe3a815e689f6a65fe4bb6c22a42f6195e4e6d335659824c648e3d819de9.
 - Environment compensation ranges: cloud 72, window 40, mid 20, near 12; aircraft independent motion 30.7 SVG units. Visual acceptance pending. Next S36: staged boarding pass grip/release and visible contact review.
+
+
+## SVG track: accepted PR #36
+- Merge c48157d44771c8d9b0d5b4c3def0e6b1d1dfd62a; CI 50815117742 job 156822983568 success; 605 frames, 20.166984s video / 20.145125s audio, 1080p30, 1269680 bytes; SHA256 511ab81fde10a4dcfa62c80640769316c717e83447ff1ddce1e7cea262a0c334.
+- Boarding phases shared 69, release 12, traveler 45 frames; 18 boarding review frames. Visual acceptance pending. Next S37: improve mouth shapes and expression; distinguish approximate audio-driven motion from phoneme alignment.
