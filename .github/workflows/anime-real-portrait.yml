@@ -2,7 +2,7 @@ name: V28 real anime portrait candidate
 on:
   push:
     branches: ['feat/v28-anime-render-engine']
-    paths: ['.github/workflows/anime-real-portrait.yml']
+    paths: ['.github/workflows/anime-real-portrait.yml', 'scripts/anime/render_character.py']
 permissions:
   contents: read
 jobs:
