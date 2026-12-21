@@ -201,3 +201,9 @@ Daily English initial scope:
 - 511 frames, 20.44s video / 20.423764s audio, 1080p25 H264/AAC; camera pan 239.948 SVG units; 8 review keyframes; artifact 17399390142.
 - Visual review pending; automated camera and media checks passed.
 - Next: correct repeated passport ownership reset and add continuity regression tests before further visual polish.
+
+
+## Accepted PR #20 — single passport transfer
+- Merge 809174e29279093fb0112e9f68a450b12fb9c9a7; seven PR workflows passed: 50710294556, 50710294569, 50710294567, 50710294618, 50710294614, 50710294526, 50710294571.
+- Camera job 156479051131 verified single forward transfer, 520 frames, 6 transfer frames, 20.8s video / 20.760454s audio, 1080p25 H264/AAC.
+- Visual contact remains unverified. Next: add connected staff receiving arm and align hand contact to prop position in camera renderer; retain continuity checks.
