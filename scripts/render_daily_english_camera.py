@@ -89,6 +89,10 @@ boarding_end=boarding_cue["end"]
 assert boarding_end>boarding_start
 camera_x=960.0
 camera_samples=[]
+body_samples={"traveler":[],"staff":[]}
+body_nodes={role:[e for e in nodes[role] if e.tag==ns+"path"] for role in ("traveler","staff")}
+# Only torso silhouette moves; fixed legs and world-space palms remain stable.
+torso={role:next(e for e in body_nodes[role] if e.get("fill")==("url(#coat)" if role=="traveler" else "url(#uniform)")) for role in body_nodes}
 parallax_samples=[]
 plane=nodes["plane"]
 plane_base=plane.get("transform","")
@@ -100,6 +104,10 @@ transfer_review.update([max(0,min(transfer_review)-1),min(total-1,max(transfer_r
 review_indices.update(transfer_review)
 for i,state in enumerate(states):
  t=i/fps
+ offsets={role:1.8*math.sin(2*math.pi*t/3.8+phase) for role,phase in (("traveler",0),("staff",1.1))}
+ for role,dy in offsets.items():
+  torso[role].set("transform",f"translate(0 {dy:.4f})")
+  body_samples[role].append(dy)
  m=mouth[min(int(t*50),len(mouth)-1)]
  for role in ("staff","traveler"):
   speaking=m["mouth_open"] and m["speaker"]==role
@@ -107,7 +115,7 @@ for i,state in enumerate(states):
   nod=any(e["type"]=="gesture" and e["target"]==role and e["start"]<=t<e["end"] for e in expressive)
   nodes[role+"-mouth"].set("d","M40 108 Q52 108 64 105 Q52 125 40 108" if speaking else "M40 108 Q52 116 64 105")
   nodes[role+"-eyes"].set("transform","translate(0 61) scale(1 .12) translate(0 -61)" if blink else "")
-  nodes[role+"-head"].set("transform",f"rotate({-2.5*math.sin(t*7) if nod else .5*math.sin(t*2):.3f} 0 130)")
+  nodes[role+"-head"].set("transform",f"translate(0 {offsets[role]:.4f}) rotate({-2.5*math.sin(t*7) if nod else .5*math.sin(t*2):.3f} 0 130)")
   counts["mouth"]+=int(speaking);counts["blink"]+=int(blink);counts["nod"]+=int(nod)
  e=next((e for e in arm_events if e["target"]=="traveler" and e["start"]<=t<e["end"]),None)
  angle=0 if e is None else e["rotation_degrees"]*math.sin(math.pi*(t-e["start"])/(e["end"]-e["start"]))
@@ -130,8 +138,9 @@ for i,state in enumerate(states):
   bx,by=955-85*q,600-20*q
   tx,ty=mix((tx,ty),(bx-520,by+20-320),smoothstep((t-boarding_start+.48)/.48))
  palm_tracks["traveler"].append((tx,ty))
- te=elbow((103,211),(tx,ty),195,160,1)
- trav_sleeve.set("d",f"M103 211 L{te[0]:.3f} {te[1]:.3f} L{tx:.3f} {ty:.3f}")
+ ts=(103,211+offsets["traveler"])
+ te=elbow(ts,(tx,ty),195,160,1)
+ trav_sleeve.set("d",f"M103 {ts[1]:.4f} L{te[0]:.3f} {te[1]:.3f} L{tx:.3f} {ty:.3f}")
  trav_palm.set("cx",f"{tx:.3f}");trav_palm.set("cy",f"{ty:.3f}")
  trav_grip.set("transform",f"translate({tx+520-295:.3f} {ty+320-250:.3f})")
  if held:
@@ -146,8 +155,9 @@ for i,state in enumerate(states):
   bx,by=955-85*q,600-20*q
   hx,hy=mix((hx,hy),(bx+100-1250,by+20-320),smoothstep((t-boarding_start+.48)/.48))
  palm_tracks["staff"].append((hx,hy))
- ex,ey=elbow((-95,260),(hx,hy),180,140,-1)
- staff_arm.set("d",f"M-95 260 L{ex:.3f} {ey:.3f} L{hx:.3f} {hy:.3f}")
+ ss=(-95,260+offsets["staff"])
+ ex,ey=elbow(ss,(hx,hy),180,140,-1)
+ staff_arm.set("d",f"M-95 {ss[1]:.4f} L{ex:.3f} {ey:.3f} L{hx:.3f} {hy:.3f}")
  staff_palm.set("cx",f"{hx:.3f}");staff_palm.set("cy",f"{hy:.3f}")
  staff_grip.set("transform",f"translate({hx+1250+245:.3f} {hy+320-273:.3f})")
  if contact and t<boarding_start-.48:
@@ -216,5 +226,8 @@ assert boarding_errors and max(boarding_errors)<.01
 assert len(parallax_samples)==total
 assert max(parallax_samples)-min(parallax_samples)>25
 assert all(abs(p-.72*x)<1e-6 for p,x in zip(parallax_samples,camera_samples))
-report={"far_layer_offset_range":max(parallax_samples)-min(parallax_samples),"far_layer_relative_camera_motion":.28,"boarding_contact_max_error":max(boarding_errors),"boarding_pass_visible_frames":boarding_frames,"transfer_review_frames":len(transfer_review),"max_arm_segment_error":max(reach_errors),"max_palm_step_svg_units":max_steps,"traveler_contact_frames":len(traveler_errors),"traveler_anchor_error_max":max(traveler_errors),"staff_contact_frames":len(contact_errors),"staff_anchor_error_max":max(contact_errors),"camera_pan_range":max(camera_samples)-min(camera_samples),"review_keyframes":len(review_indices),"animation_frame_counts":counts,"frames":total,"traveler_grip_frames":sum(x[2] in ("traveler","in_transfer") for x in positions),"staff_grip_frames":sum(x[2] in ("staff","in_transfer") for x in positions),"handoff_frames":sum(x[2]=="in_transfer" for x in positions),"audio_duration_seconds":audio_duration,"duration_seconds":float(probe["format"]["duration"]),"resolution":"1920x1080","fps":fps,"video_codec":"h264","audio_codec":"aac","bytes":video.stat().st_size,"sha256":hashlib.sha256(video.read_bytes()).hexdigest(),"status":"passed","limitations":["Stylized finger-line grip overlays, not anatomical finger articulation or physical contact simulation. Visual review pending."]}
+body_ranges={role:max(track)-min(track) for role,track in body_samples.items()}
+assert all(len(track)==total and max(abs(b-a) for a,b in zip(track,track[1:]))<.2 for track in body_samples.values())
+assert all(3<r<=3.6+1e-9 for r in body_ranges.values())
+report={"breathing_range_svg_units":body_ranges,"far_layer_offset_range":max(parallax_samples)-min(parallax_samples),"far_layer_relative_camera_motion":.28,"boarding_contact_max_error":max(boarding_errors),"boarding_pass_visible_frames":boarding_frames,"transfer_review_frames":len(transfer_review),"max_arm_segment_error":max(reach_errors),"max_palm_step_svg_units":max_steps,"traveler_contact_frames":len(traveler_errors),"traveler_anchor_error_max":max(traveler_errors),"staff_contact_frames":len(contact_errors),"staff_anchor_error_max":max(contact_errors),"camera_pan_range":max(camera_samples)-min(camera_samples),"review_keyframes":len(review_indices),"animation_frame_counts":counts,"frames":total,"traveler_grip_frames":sum(x[2] in ("traveler","in_transfer") for x in positions),"staff_grip_frames":sum(x[2] in ("staff","in_transfer") for x in positions),"handoff_frames":sum(x[2]=="in_transfer" for x in positions),"audio_duration_seconds":audio_duration,"duration_seconds":float(probe["format"]["duration"]),"resolution":"1920x1080","fps":fps,"video_codec":"h264","audio_codec":"aac","bytes":video.stat().st_size,"sha256":hashlib.sha256(video.read_bytes()).hexdigest(),"status":"passed","limitations":["Stylized finger-line grip overlays, not anatomical finger articulation or physical contact simulation. Visual review pending."]}
 (out/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2));print(json.dumps(report,ensure_ascii=False))
