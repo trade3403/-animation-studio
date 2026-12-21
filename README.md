@@ -279,3 +279,9 @@ Daily English initial scope:
 - Commit a4d691e1dd2e1439796e43caef94b7c948eff58f: fixture regression CI 50772532279 job 156678517955 and real portrait CI 50772532345 job 156678518082 both success.
 - Real portrait artifact 17425461231; 1280x720 CPU 1.389450451 s, RSS 493080 KiB, 166 bones, 4 meshes, PNG 825314 bytes, SHA256 0356528a4979ef4940d1f629d20efbb20912b8e2183f906c122414ef0416393f (CI report; independent visual review pending).
 - Next: optional native 90-frame skeletal motion preview at 30 FPS, no interpolation; visual acceptance remains false.
+
+
+## V28 native skeletal motion technical checkpoint
+- Commit 74a1ee14c67974c6d4edba7e302ff3c8891bca8c; CI 50782109647 job 156710824025 success; artifact 17429202287.
+- Independently downloaded MP4 SHA256 eea7f441f0889ab166b1a2d1a8838b7a4302387b136e0c27272a0fbbe7e865c8; ffprobe confirms 1280x720, 30 FPS, 90 decoded frames, 3 seconds. Motion report: 90 unique source frame hashes, 78.780315147 s CPU render.
+- Visual contact sheet: character small/high, unnatural arms, subtle motion. Visual acceptance remains false. Next: evaluated mesh bounds framing and measurable head/arm motion; no production release.
