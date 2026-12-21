@@ -429,3 +429,9 @@ Start Daily English course data foundation. Do not build IELTS-only flows.
 ## V28 additional humanoid checkpoint
 - Commit 0fe6f92a386b14b7aa2b5c75d986cc2f26e168ee; CI 50831121404 job 156878312486 success; artifact 17449972515. Ren, fumiriya and shibu pass required roles and embedded rights checks. Ren metadata HairSample_Male, CC0, SHA256 4af2194f90ba846f3b13c00b50b14262419062d2171d17de922bcce2f89979c7; 25 images, 3 skins. Candidate only, visual and official distribution review pending.
 - Next render Ren using shared renderer and verify motion.
+
+
+## V28 male preview checkpoint
+- Commit ed5e6407467fbc6ff12883f8ab4a54e7b43daea1; CI 50842347506 job 156917551975 success; female and fixture regression 50842306461 / 50842306139 success on feaa3ed8.
+- Artifact 17456630622 independently verified PNG and MP4 SHA256 5eb262bdb47242d7802b726771292e07337d5e7dc0b3f2534273123272afe721; ffprobe 1280x720 30 FPS 90 frames 3 s. Ren 91 bones, 4 meshes, portrait 1.795394052 s. Static inspection: youthful male, hoodie and trousers, full-body front view, stiff pose; production visual approval pending.
+- Next shared-scene two-character 150-frame preview.
