@@ -213,3 +213,9 @@ Daily English initial scope:
 - Merge bea2f8e59c74ca14854759c91a8eb0049a161156; CI 50713593835 job 156489456373 success.
 - 506 frames, 405 staff contact frames, maximum numerical anchor error 0.0005883 SVG units, 6 transfer frames; video 20.24s / audio 20.226395s; 1080p25 H264/AAC; artifact 17400739461.
 - Numerical alignment only, visual occlusion and anatomy unverified. Next: connect traveler hand to prop edge and preserve continuous shoulder-to-hand path, then inspect review frames.
+
+
+## Accepted PR #22 — bilateral passport contact
+- Merge 257077b9718230b2fc9dc362a3ca46e0d0a4e957; CI 50716738279 job 156499506687 success.
+- 507 frames, 111 traveler and 402 staff contact frames, max numerical anchor error 0.000575202 SVG units for each; 6 transfer frames; 20.28s video / 20.261224s audio; artifact 17402349591.
+- Numeric contact only; visual review pending. Next: ease approach/release transitions and measure frame-to-frame palm displacement.
