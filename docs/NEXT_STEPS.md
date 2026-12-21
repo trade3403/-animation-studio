@@ -359,3 +359,10 @@ Start Daily English course data foundation. Do not build IELTS-only flows.
 - Tested head 42755507679384f3152d14618cd01accd5647fcb; CI 50735778217, job 156559600334 success; artifact 17410586898.
 - Blender 4.0.2 Cycles CPU, 960x540, 64 samples, denoising off; render 33.409273158 s, peak RSS 268120 KiB; PNG 766904 bytes; reported SHA256 3b4988a33ab3fb33901fce4c1dc856a0c334018fdf80aaf47a3f4339342b68b0 (log evidence, not independently downloaded).
 - Procedural mannequin only; no production character, rig, animation or visual acceptance. Next: licensed anime character static render, then 3–5 s native skeletal motion; no paid runner. Four reusable character roles, shared rig, asset provenance/version/license/hash, generic lesson JSON timeline and separate human visual gate required. No batch production before visual acceptance.
+
+
+## V28 rigged GLB integration technical checkpoint
+- Tested commit e7dd075fcd573bb3349c5d40068d8225afc50169; push CI 50751120685, job 156608066286 success; artifact 17417036739.
+- Blender 4.0.2, Python 3.12.3, NumPy 1.26.4. GLB export/import, corrupted digest rejection, armature modifier and PNG integrity checks passed.
+- CPU 1280x720, 9.039641302 s, peak RSS 313600 KiB, PNG 766288 bytes; SHA256 0b4af30103374144f174f956fa2c3b991c679d376be0745f8b6fe9734812f5fb (CI verified; not independently downloaded).
+- Fixture only: 2 meshes, 1 bone; no anime art or motion acceptance. Next: acquire and verify a commercially usable and redistributable rigged anime character, render real portrait before native motion sample. No paid runner or production batch.
