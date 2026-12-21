@@ -278,6 +278,10 @@ def main():
         for role in roles:
             assert max(Quaternion(samples[0][role]).rotation_difference(Quaternion(s[role])).angle for s in samples)>math.radians(1), role
         (out/"pose-samples.json").write_text(json.dumps(samples,indent=2))
+        if "--save-rig" in sys.argv:
+            scene.frame_set(1)
+            bpy.ops.wm.save_as_mainfile(filepath=str(Path(sys.argv[sys.argv.index("--save-rig")+1]).resolve()))
+            return
         frames = out/"frames"
         frames.mkdir(exist_ok=True)
         scene.render.filepath = str(frames/"frame-")
