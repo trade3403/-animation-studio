@@ -285,3 +285,9 @@ Daily English initial scope:
 - Commit 74a1ee14c67974c6d4edba7e302ff3c8891bca8c; CI 50782109647 job 156710824025 success; artifact 17429202287.
 - Independently downloaded MP4 SHA256 eea7f441f0889ab166b1a2d1a8838b7a4302387b136e0c27272a0fbbe7e865c8; ffprobe confirms 1280x720, 30 FPS, 90 decoded frames, 3 seconds. Motion report: 90 unique source frame hashes, 78.780315147 s CPU render.
 - Visual contact sheet: character small/high, unnatural arms, subtle motion. Visual acceptance remains false. Next: evaluated mesh bounds framing and measurable head/arm motion; no production release.
+
+
+## V28 measurable skeletal motion checkpoint
+- Commit 017c65a7dda630ab952a65a51a67156b3ce924c6; fixture CI 50786805478 job 156726813421 and motion CI 50786805162 job 156726812813 success.
+- Artifact 17430534911 independently downloaded; MP4 SHA256 3077279b048d0fd6b706d6deabe23a7a3c5e2e8099ede00163cbd1142bc126d6 verified; ffprobe 1280x720 30 FPS 90 frames 3 s; motion report 90 unique hashes, 108.989332128 s CPU render. Pose samples confirm head/chest/upper arm rotations.
+- Contact sheet shows small/high character and unnatural raised arms; visual gate false. Next correct camera using visible rendered bounds and anatomical joint directions, then material refinement.
