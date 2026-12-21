@@ -1,0 +1,54 @@
+name: V28 male character preview
+on:
+  push:
+    branches: ['feat/v28-anime-render-engine']
+    paths: ['scripts/anime/render_character.py', '.github/workflows/anime-male.yml']
+permissions:
+  contents: read
+jobs:
+  male:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y blender python3-numpy ffmpeg
+      - name: Verify pinned male candidate
+        run: |
+          mkdir -p male-candidate
+          curl -fsSL --max-time 120 https://raw.githubusercontent.com/lumaqube/App-Avatar/5348c8896d8fcb35439a1e90eae8cc0f3008a383/public/avatars/ren.vrm -o male-candidate/ren.glb
+          python - <<'PY'
+          import hashlib,json,pathlib,sys
+          sys.path.insert(0,'scripts/anime')
+          from inspect_humanoid import inspect
+          p=pathlib.Path('male-candidate/ren.glb')
+          b=p.read_bytes()
+          r=inspect(p)
+          assert r['sha256']=='4af2194f90ba846f3b13c00b50b14262419062d2171d17de922bcce2f89979c7'
+          assert hashlib.sha1(b'blob '+str(len(b)).encode()+bytes([0])+b).hexdigest()=='3dfd8d827577506c6fe3dbe64c4006f32c438950'
+          assert r['technical_candidate'] and r['embedded_rights_match']
+          assert r['metadata']['licenseName']=='CC0' and r['metadata']['title']=='HairSample_Male'
+          spec={'source':'https://raw.githubusercontent.com/lumaqube/App-Avatar/5348c8896d8fcb35439a1e90eae8cc0f3008a383/public/avatars/ren.vrm','version':'pinned revision 5348c889','license':'CC0 (embedded declaration; candidate only)','commercial_use_reviewed':True,'redistribution_reviewed':True,'sha256':r['sha256'],'file':p.name,'front':[0,-1,0]}
+          p.with_name('manifest.json').write_text(json.dumps(spec))
+          p.with_name('provenance.json').write_text(json.dumps(r,ensure_ascii=False))
+          PY
+      - run: blender -b --python-exit-code 1 --python scripts/anime/render_character.py -- male-candidate/manifest.json --motion-preview
+      - name: Encode and verify male motion
+        run: |
+          ffmpeg -v error -framerate 30 -i artifacts-character/frames/frame-%04d.png -c:v libx264 -pix_fmt yuv420p -movflags +faststart artifacts-character/motion.mp4
+          ffprobe -v error -count_frames -select_streams v:0 -show_streams -of json artifacts-character/motion.mp4 > artifacts-character/video-probe.json
+          python - <<'PY'
+          import hashlib,json,pathlib
+          p=pathlib.Path('artifacts-character')
+          s=json.loads((p/'video-probe.json').read_text())['streams'][0]
+          assert s['nb_read_frames']=='90' and s['avg_frame_rate']=='30/1' and (s['width'],s['height'])==(1280,720)
+          r=json.loads((p/'report.json').read_text())
+          assert r['bone_count']>=20 and hashlib.sha256((p/'portrait.png').read_bytes()).hexdigest()==r['image_sha256']
+          print('MP4 SHA256:',hashlib.sha256((p/'motion.mp4').read_bytes()).hexdigest())
+          PY
+          cp male-candidate/{manifest,provenance}.json artifacts-character/
+          rm -r artifacts-character/frames
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v28-male-character-preview
+          path: artifacts-character/
+          if-no-files-found: error
