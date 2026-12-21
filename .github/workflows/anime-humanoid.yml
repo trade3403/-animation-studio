@@ -1,0 +1,32 @@
+name: V28 shared humanoid candidate inspection
+on:
+  push:
+    branches: ['feat/v28-anime-render-engine']
+    paths: ['scripts/anime/inspect_humanoid.py', '.github/workflows/anime-humanoid.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect pinned asset inventory
+        run: |
+          mkdir -p reports
+          git clone --no-checkout --filter=blob:none https://github.com/lumaqube/App-Avatar.git /tmp/avatars
+          git -C /tmp/avatars ls-tree -r 5348c8896d8fcb35439a1e90eae8cc0f3008a383 > reports/inventory.txt
+          grep -i '\.vrm$' reports/inventory.txt
+          curl -fsSL --max-time 120 https://raw.githubusercontent.com/lumaqube/App-Avatar/5348c8896d8fcb35439a1e90eae8cc0f3008a383/public/avatars/victoria.vrm -o /tmp/victoria.vrm
+          echo 'ad5750ce944b708155abb7ac6807e19d7f5e73a939f0ee32daf0539acfca57c0  /tmp/victoria.vrm' | sha256sum -c
+          python scripts/anime/inspect_humanoid.py /tmp/victoria.vrm > reports/victoria.json
+          python - <<'PY'
+          import json
+          r=json.load(open('reports/victoria.json'))
+          assert r['technical_candidate'] and r['embedded_rights_match'] and not r['approved'], r
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: humanoid-candidate-inventory
+          path: reports/
