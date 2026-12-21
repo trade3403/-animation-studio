@@ -17,7 +17,7 @@ subprocess.run(["python","scripts/build_mouth_envelope.py","--audio",str(out/"au
 expressive=json.loads((out/"expressive.json").read_text())["events"]
 mouth=json.loads((out/"mouth.json").read_text())["frames"]
 states=json.loads((out/"passport-states.json").read_text())["frames"]
-tree=ET.parse("assets/scenes/airport-svg-s34.svg");root=tree.getroot();ns="{http://www.w3.org/2000/svg}"
+tree=ET.parse("assets/scenes/airport-svg-s35.svg");root=tree.getroot();ns="{http://www.w3.org/2000/svg}"
 arm=next(e for e in root.iter() if e.get("id")=="traveler-arm")
 old=next(e for e in arm if e.tag==ns+"rect");old.set("opacity","0")
 for child in arm: child.set("opacity","0")
@@ -96,6 +96,7 @@ torso={role:next(e for e in body_nodes[role] if e.get("fill")==("url(#coat)" if 
 parallax_samples=[]
 plane=nodes["plane"]
 plane_base=plane.get("transform","")
+layer_tracks={name:[] for name in ("cloud","window","mid","near","aircraft")}
 review=out/"review";review.mkdir(exist_ok=True)
 review_indices={min(total-1,round((e["start"]+e["end"])*fps/2)) for e in speaker_cues}
 
@@ -187,7 +188,19 @@ for i,state in enumerate(states):
  camera_samples.append(left)
  # Distant aircraft moves less in screen space than the character plane.
  far_offset=left*.72
- plane.set("transform",f"translate({far_offset:.3f} 0) {plane_base}")
+ plane.set("transform",f"translate({far_offset+1.5*t:.3f} 0) {plane_base}")
+ offsets_layer={"cloud":.90*left,"window":.50*left,"mid":.25*left,"near":-.15*left,"aircraft":1.5*t}
+ for name,value in offsets_layer.items(): layer_tracks[name].append(value)
+ nodes["cloud-layer"].set("transform",f"translate({offsets_layer['cloud']:.3f} 0)")
+ nodes["window-layer"].set("transform",f"translate({offsets_layer['window']:.3f} 0)")
+ nodes["mid-travelers"].set("transform",f"translate({offsets_layer['mid']:.3f} 0)")
+ nodes["foreground-luggage"].set("transform",f"translate({300+offsets_layer['near']:.3f} 780)")
+ for name,x,y,direction in (("extra-a",170,635,1),("extra-b",1690,625,-1)):
+  dx=direction*24*math.sin(t*.22)
+  swing=10*math.sin(t*4)*math.cos(t*.22)
+  nodes[name].set("transform",f"translate({x+dx:.3f} {y})")
+  nodes[name+"-leg-a"].set("transform",f"rotate({swing:.3f} -9 70)")
+  nodes[name+"-leg-b"].set("transform",f"rotate({-swing:.3f} 9 70)")
  parallax_samples.append(far_offset)
  png=frames/f"frame-{i:06}.png"
  cairosvg.svg2png(bytestring=ET.tostring(root),write_to=str(png),output_width=1920,output_height=1080)
@@ -229,5 +242,8 @@ assert all(abs(p-.72*x)<1e-6 for p,x in zip(parallax_samples,camera_samples))
 body_ranges={role:max(track)-min(track) for role,track in body_samples.items()}
 assert all(len(track)==total and max(abs(b-a) for a,b in zip(track,track[1:]))<.2 for track in body_samples.values())
 assert all(3<r<=3.6+1e-9 for r in body_ranges.values())
-report={"breathing_range_svg_units":body_ranges,"far_layer_offset_range":max(parallax_samples)-min(parallax_samples),"far_layer_relative_camera_motion":.28,"boarding_contact_max_error":max(boarding_errors),"boarding_pass_visible_frames":boarding_frames,"transfer_review_frames":len(transfer_review),"max_arm_segment_error":max(reach_errors),"max_palm_step_svg_units":max_steps,"traveler_contact_frames":len(traveler_errors),"traveler_anchor_error_max":max(traveler_errors),"staff_contact_frames":len(contact_errors),"staff_anchor_error_max":max(contact_errors),"camera_pan_range":max(camera_samples)-min(camera_samples),"review_keyframes":len(review_indices),"animation_frame_counts":counts,"frames":total,"traveler_grip_frames":sum(x[2] in ("traveler","in_transfer") for x in positions),"staff_grip_frames":sum(x[2] in ("staff","in_transfer") for x in positions),"handoff_frames":sum(x[2]=="in_transfer" for x in positions),"audio_duration_seconds":audio_duration,"duration_seconds":float(probe["format"]["duration"]),"resolution":"1920x1080","fps":fps,"video_codec":"h264","audio_codec":"aac","bytes":video.stat().st_size,"sha256":hashlib.sha256(video.read_bytes()).hexdigest(),"status":"passed","limitations":["Stylized finger-line grip overlays, not anatomical finger articulation or physical contact simulation. Visual review pending."]}
+assert all(len(v)==total and all(abs(b-a)<30 for a,b in zip(v,v[1:])) for v in layer_tracks.values())
+layer_ranges={k:max(v)-min(v) for k,v in layer_tracks.items()}
+assert all(v>0 for v in layer_ranges.values())
+report={"environment_layer_ranges":layer_ranges,"breathing_range_svg_units":body_ranges,"far_layer_offset_range":max(parallax_samples)-min(parallax_samples),"far_layer_relative_camera_motion":.28,"boarding_contact_max_error":max(boarding_errors),"boarding_pass_visible_frames":boarding_frames,"transfer_review_frames":len(transfer_review),"max_arm_segment_error":max(reach_errors),"max_palm_step_svg_units":max_steps,"traveler_contact_frames":len(traveler_errors),"traveler_anchor_error_max":max(traveler_errors),"staff_contact_frames":len(contact_errors),"staff_anchor_error_max":max(contact_errors),"camera_pan_range":max(camera_samples)-min(camera_samples),"review_keyframes":len(review_indices),"animation_frame_counts":counts,"frames":total,"traveler_grip_frames":sum(x[2] in ("traveler","in_transfer") for x in positions),"staff_grip_frames":sum(x[2] in ("staff","in_transfer") for x in positions),"handoff_frames":sum(x[2]=="in_transfer" for x in positions),"audio_duration_seconds":audio_duration,"duration_seconds":float(probe["format"]["duration"]),"resolution":"1920x1080","fps":fps,"video_codec":"h264","audio_codec":"aac","bytes":video.stat().st_size,"sha256":hashlib.sha256(video.read_bytes()).hexdigest(),"status":"passed","limitations":["Stylized finger-line grip overlays, not anatomical finger articulation or physical contact simulation. Visual review pending."]}
 (out/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2));print(json.dumps(report,ensure_ascii=False))
