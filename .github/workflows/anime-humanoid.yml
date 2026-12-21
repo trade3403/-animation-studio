@@ -25,6 +25,27 @@ jobs:
           r=json.load(open('reports/victoria.json'))
           assert r['technical_candidate'] and r['embedded_rights_match'] and not r['approved'], r
           PY
+      - name: Inspect additional character candidates
+        run: |
+          python - <<'PY'
+          import hashlib,json,pathlib,subprocess,sys
+          sys.path.insert(0,'scripts/anime')
+          from inspect_humanoid import inspect
+          revision='5348c8896d8fcb35439a1e90eae8cc0f3008a383'
+          candidates={'ren':'3dfd8d827577506c6fe3dbe64c4006f32c438950','fumiriya':'79570d26ab9570f88619e5c289056682dba65a20','shibu':'f7c64552fc28a8f7df76551fd8474b9325584400'}
+          for name,blob in candidates.items():
+              p=pathlib.Path('/tmp')/(name+'.vrm')
+              subprocess.run(['curl','-fsSL','--max-time','120',f'https://raw.githubusercontent.com/lumaqube/App-Avatar/{revision}/public/avatars/{name}.vrm','-o',str(p)],check=True)
+              b=p.read_bytes()
+              assert hashlib.sha1(b'blob '+str(len(b)).encode()+bytes([0])+b).hexdigest()==blob
+              try:
+                  r=inspect(p)
+              except (ValueError,KeyError,TypeError) as e:
+                  r={'error':str(e),'approved':False,'sha256':hashlib.sha256(b).hexdigest()}
+              r.update({'source_revision':revision,'git_blob':blob,'candidate_name':name})
+              pathlib.Path('reports',name+'.json').write_text(json.dumps(r,ensure_ascii=False,indent=2))
+              print(json.dumps(r,ensure_ascii=False))
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
