@@ -92,6 +92,22 @@ def main():
             pb=rig.pose.bones[name]
             lateral=(rig.matrix_world.to_3x3() @ (pb.tail-pb.head)).normalized()
             pose_direction(role,lateral*.28+Vector((0,0,-1)))
+    # Reframe from evaluated skinned vertices, not stale import bounds.
+    bpy.context.view_layer.update()
+    deps = bpy.context.evaluated_depsgraph_get()
+    inv = scene.camera.matrix_world.inverted()
+    projected = []
+    for obj in meshes:
+        evaluated = obj.evaluated_get(deps)
+        mesh = evaluated.to_mesh()
+        try:
+            projected.extend(inv @ evaluated.matrix_world @ v.co for v in mesh.vertices)
+        finally:
+            evaluated.to_mesh_clear()
+    xmin,xmax = min(p.x for p in projected),max(p.x for p in projected)
+    ymin,ymax = min(p.y for p in projected),max(p.y for p in projected)
+    scene.camera.location += scene.camera.matrix_world.to_3x3() @ Vector(((xmin+xmax)/2,(ymin+ymax)/2,0))
+    scene.camera.data.ortho_scale = max((xmax-xmin)*1.25,(ymax-ymin)*1280/720*1.25)
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
     scene.cycles.samples = 32
@@ -117,7 +133,7 @@ def main():
             raise ValueError("Motion preview requires mapped VRM candidate")
         scene.render.fps = 30
         scene.frame_start, scene.frame_end = 1, 90
-        roles = {"head": (0,0,1), "chest": (1,0,0)}
+        roles = {"head": (0,0,1), "chest": (1,0,0), "rightUpperArm": (1,0,0)}
         for role, axis in roles.items():
             name = human[role]
             rig = next(r for r in rigs if name in r.pose.bones)
@@ -127,9 +143,23 @@ def main():
             local_axis = (rig.matrix_world @ pb.matrix).to_quaternion().inverted() @ Vector(axis)
             for frame in range(1,91):
                 phase = 2*math.pi*(frame-1)/89
-                angle = math.radians(8 if role=="head" else 1.5)*math.sin(phase)
+                angle = math.radians(18 if role=="head" else (12 if role=="rightUpperArm" else 2.5))*math.sin(phase)
                 pb.rotation_quaternion = base @ Quaternion(local_axis,angle)
                 pb.keyframe_insert(data_path="rotation_quaternion",frame=frame)
+        # Verify evaluated pose changes, not just stochastic render noise.
+        samples = []
+        for frame in (1,23,45,67,90):
+            scene.frame_set(frame)
+            bpy.context.view_layer.update()
+            sample = {}
+            for role in roles:
+                name=human[role]
+                rig=next(r for r in rigs if name in r.pose.bones)
+                sample[role]=list((rig.matrix_world @ rig.pose.bones[name].matrix).to_quaternion())
+            samples.append(sample)
+        for role in roles:
+            assert max(Quaternion(samples[0][role]).rotation_difference(Quaternion(s[role])).angle for s in samples)>math.radians(1), role
+        (out/"pose-samples.json").write_text(json.dumps(samples,indent=2))
         frames = out/"frames"
         frames.mkdir(exist_ok=True)
         scene.render.filepath = str(frames/"frame-")
