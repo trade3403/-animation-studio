@@ -396,3 +396,9 @@ Start Daily English course data foundation. Do not build IELTS-only flows.
 - Commit 017c65a7dda630ab952a65a51a67156b3ce924c6; fixture CI 50786805478 job 156726813421 and motion CI 50786805162 job 156726812813 success.
 - Artifact 17430534911 independently downloaded; MP4 SHA256 3077279b048d0fd6b706d6deabe23a7a3c5e2e8099ede00163cbd1142bc126d6 verified; ffprobe 1280x720 30 FPS 90 frames 3 s; motion report 90 unique hashes, 108.989332128 s CPU render. Pose samples confirm head/chest/upper arm rotations.
 - Contact sheet shows small/high character and unnatural raised arms; visual gate false. Next correct camera using visible rendered bounds and anatomical joint directions, then material refinement.
+
+
+## V28 anatomical pose and silhouette framing checkpoint
+- Commit 9e82ad9052ae2b3b6a8d5964079fa9718da6c4b1; fixture CI 50796188965 job 156758553075 and motion CI 50796189109 job 156758552654 success.
+- Artifact 17435862992 independently downloaded; MP4 SHA256 361bf917aa54597a552db46fd14c0fe0d50af2cf9945e09b44378871caaae175 verified; ffprobe 1280x720 30 FPS 90 frames 3 s; 90 unique frame hashes, CPU motion render 85.405874857 s.
+- Static portrait inspected: centered full body, arms lowered, improved framing; pale materials and unsuitable costume remain. Visual acceptance false. Next controlled lighting/material preview, preserving textures and alpha.
