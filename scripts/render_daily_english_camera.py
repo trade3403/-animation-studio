@@ -17,11 +17,11 @@ subprocess.run(["python","scripts/build_mouth_envelope.py","--audio",str(out/"au
 expressive=json.loads((out/"expressive.json").read_text())["events"]
 mouth=json.loads((out/"mouth.json").read_text())["frames"]
 states=json.loads((out/"passport-states.json").read_text())["frames"]
-tree=ET.parse("assets/scenes/airport-v6.svg");root=tree.getroot();ns="{http://www.w3.org/2000/svg}"
+tree=ET.parse("assets/scenes/airport-svg-lighting.svg");root=tree.getroot();ns="{http://www.w3.org/2000/svg}"
 arm=next(e for e in root.iter() if e.get("id")=="traveler-arm")
 old=next(e for e in arm if e.tag==ns+"rect");old.set("opacity","0")
 for child in arm: child.set("opacity","0")
-trav_sleeve=ET.SubElement(arm,ns+"path",{"fill":"none","stroke":"url(#coat)","stroke-width":"38","stroke-linecap":"round"})
+trav_sleeve=ET.SubElement(arm,ns+"path",{"fill":"none","stroke":"url(#coat)","stroke-width":"38","stroke-linecap":"round","stroke-linejoin":"round"})
 trav_palm=ET.SubElement(arm,ns+"circle",{"r":"17","fill":"url(#skin)"})
 staff=next(e for e in root.iter() if e.get("id")=="staff")
 staff_arm=ET.SubElement(staff,ns+"path",{"id":"staff-connected-arm","fill":"none","stroke":"url(#uniform)","stroke-width":"34","stroke-linecap":"round","stroke-linejoin":"round"})
