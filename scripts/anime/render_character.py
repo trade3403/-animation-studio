@@ -45,7 +45,7 @@ def main():
         obj.rotation_euler = (point - obj.location).to_track_quat("-Z", "Y").to_euler()
     # Manifest defines model-facing horizontal direction; no guessed orientation.
     facing = Vector(spec["front"])
-    if spec.get("source","").endswith("/victoria.vrm"):
+    if spec.get("source","").endswith(("/victoria.vrm","/ren.vrm")):
         facing = -facing  # observed rear view in verified first portrait
     if abs(facing.z) > .001 or facing.length < .01:
         raise ValueError("Invalid horizontal front vector")
@@ -68,7 +68,7 @@ def main():
         lamp.data.size = height
         aim(lamp,target)
     # Use world-space bone directions to lower arms without assuming local axes.
-    if spec.get("source","").endswith("/victoria.vrm"):
+    if spec.get("source","").endswith(("/victoria.vrm","/ren.vrm")):
         import struct
         raw=asset.read_bytes()
         n=struct.unpack_from("<I",raw,12)[0]
@@ -125,7 +125,7 @@ def main():
     out.mkdir(exist_ok=True)
     image = out / "portrait.png"
     # Render alpha silhouette to measure actual visible character, excluding invisible mesh bounds.
-    if spec.get("source","").endswith("/victoria.vrm"):
+    if spec.get("source","").endswith(("/victoria.vrm","/ren.vrm")):
         scene.render.film_transparent = True
         scene.render.image_settings.color_mode = "RGBA"
         scene.render.resolution_percentage = 25
@@ -151,7 +151,7 @@ def main():
         scene.cycles.samples = 32
     # Controlled textured lighting candidate; retain imported alpha and texture links.
     lighting_report = {"mode":"original","materials_adjusted":0}
-    if spec.get("source","").endswith("/victoria.vrm"):
+    if spec.get("source","").endswith(("/victoria.vrm","/ren.vrm")):
         scene.world.node_tree.nodes["Background"].inputs[1].default_value = .12
         lamps = [o for o in scene.objects if o.type=="LIGHT"]
         for lamp, power, size in zip(lamps,(105,32,85),(.65,1.2,.45)):
@@ -217,7 +217,7 @@ def main():
             raise ValueError("No emission material converted; inspect logged node graphs")
         scene.view_settings.exposure = -.25
     (out/"lighting.json").write_text(json.dumps(lighting_report,indent=2))
-    if spec.get("source","").endswith("/victoria.vrm"):
+    if spec.get("source","").endswith(("/victoria.vrm","/ren.vrm")):
         # Alpha-derived outer contour: preserve transparent hair cutouts, composite over neutral background.
         scene.render.film_transparent = True
         scene.use_nodes = True
@@ -247,7 +247,7 @@ def main():
     print(json.dumps(report))
     if "--motion-preview" in sys.argv:
         from mathutils import Quaternion
-        if not spec.get("source","").endswith("/victoria.vrm"):
+        if not spec.get("source","").endswith(("/victoria.vrm","/ren.vrm")):
             raise ValueError("Motion preview requires mapped VRM candidate")
         scene.render.fps = 30
         scene.frame_start, scene.frame_end = 1, 90
