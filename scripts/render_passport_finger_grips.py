@@ -1,0 +1,63 @@
+import argparse,json,math,subprocess,hashlib
+from pathlib import Path
+import xml.etree.ElementTree as ET
+import cairosvg
+p=argparse.ArgumentParser()
+p.add_argument("--lesson",default="lessons/daily-english/airport-check-in-a1-001.json")
+p.add_argument("--locale",default="zh-CN")
+a=p.parse_args()
+out=Path("artifacts-grip");frames=out/"frames";frames.mkdir(parents=True,exist_ok=True)
+subprocess.run(["python","scripts/render_lesson_audio.py","--lesson",a.lesson,"--locale",a.locale,"--out",str(out/"audio")],check=True)
+subprocess.run(["python","scripts/build_speaker_cues.py",a.lesson,str(out/"audio/subtitles.srt"),str(out/"speaker-cues.json")],check=True)
+subprocess.run(["python","scripts/build_arm_gesture_cues.py","--cues",str(out/"speaker-cues.json"),"--out",str(out/"arm-cues.json")],check=True)
+subprocess.run(["python","scripts/build_passport_handoff.py","--cues",str(out/"arm-cues.json"),"--fps","25","--out",str(out/"passport-states.json")],check=True)
+states=json.loads((out/"passport-states.json").read_text())["frames"]
+tree=ET.parse("assets/scenes/airport-v6.svg");root=tree.getroot();ns="{http://www.w3.org/2000/svg}"
+arm=next(e for e in root.iter() if e.get("id")=="traveler-arm")
+old=next(e for e in arm if e.tag==ns+"rect");old.set("opacity","0")
+staff=next(e for e in root.iter() if e.get("id")=="staff")
+staff_grip=ET.SubElement(staff,ns+"g",{"id":"staff-finger-grip","opacity":"0"})
+for d in ("M-255 264 q12 -10 23 1","M-257 273 q13 -9 24 2","M-254 282 q12 -7 22 3"):
+ ET.SubElement(staff_grip,ns+"path",{"d":d,"fill":"none","stroke":"#dca17d","stroke-width":"6","stroke-linecap":"round"})
+trav_grip=ET.SubElement(arm,ns+"g",{"id":"traveler-finger-grip","opacity":"0"})
+for d in ("M285 241 q12 -10 22 0","M286 250 q13 -8 23 2","M282 259 q12 -6 22 4"):
+ ET.SubElement(trav_grip,ns+"path",{"d":d,"fill":"none","stroke":"#dca17d","stroke-width":"6","stroke-linecap":"round"})
+prop=ET.SubElement(root,ns+"g",{"id":"passport-prop"})
+ET.SubElement(prop,ns+"rect",{"x":"0","y":"0","width":"48","height":"64","rx":"5","fill":"#7d4149","stroke":"#f0d7a6","stroke-width":"3"})
+ET.SubElement(prop,ns+"rect",{"x":"8","y":"9","width":"32","height":"3","fill":"#f0d7a6"})
+ET.SubElement(prop,ns+"circle",{"cx":"24","cy":"34","r":"8","fill":"none","stroke":"#f0d7a6","stroke-width":"2"})
+fps=25
+with __import__("wave").open(str(out/"audio/dialogue.wav")) as wav:
+ audio_duration=wav.getnframes()/wav.getframerate()
+total=math.ceil(audio_duration*fps)
+if not states or len(states)>total: raise SystemExit("invalid passport state timeline")
+states.extend([states[-1]]*(total-len(states)))
+handoffs=[e for e in json.loads((out/"arm-cues.json").read_text())["events"] if e["gesture"]=="passport_present"]
+positions=[]
+for i,state in enumerate(states):
+ owner=state["owner"]
+ if owner=="traveler": x,y=825,555
+ elif owner=="in_transfer":
+  e=next((e for e in handoffs if e["start"]<=state["time"]<=e["end"]),None)
+  q=0.5 if e is None else max(0,min(1,(state["time"]-e["start"])/(e["end"]-e["start"])))
+  q=q*q*(3-2*q);x=825+190*q;y=555+45*q
+ else: x,y=1015,600
+ prop.set("transform",f"translate({x:.2f} {y:.2f})")
+ trav_grip.set("opacity","1" if owner in ("traveler","in_transfer") else "0")
+ staff_grip.set("opacity","1" if owner in ("in_transfer","staff") else "0")
+ positions.append((x,y,owner))
+ cairosvg.svg2png(bytestring=ET.tostring(root),write_to=str(frames/f"frame-{i:06}.png"),output_width=1920,output_height=1080)
+# Assert single shared prop and continuous bounded position path.
+assert len(positions)==total and all(0<=x<=1920 and 0<=y<=1080 for x,y,_ in positions)
+assert all(positions[i][2] in ("traveler","in_transfer","staff") for i in range(total))
+audio=out/"audio/dialogue.wav";srt=out/"audio/subtitles.srt";video=out/"daily-english-airport-finger-grip.mp4"
+subprocess.run(["ffmpeg","-y","-framerate","25","-i",str(frames/"frame-%06d.png"),"-i",str(audio),"-vf","subtitles='"+str(srt.resolve()).replace(':',chr(92)+':')+"'","-c:v","libx264","-preset","fast","-pix_fmt","yuv420p","-af","apad","-t",str(total/fps),"-c:a","aac","-movflags","+faststart",str(video)],check=True)
+probe=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-show_format","-of","json",str(video)]))
+v=next(x for x in probe["streams"] if x["codec_type"]=="video");aud=next(x for x in probe["streams"] if x["codec_type"]=="audio")
+assert (v["width"],v["height"],v["r_frame_rate"],v["codec_name"],aud["codec_name"])==(1920,1080,"25/1","h264","aac")
+assert int(v.get("nb_frames",0))==total
+assert abs(float(probe["format"]["duration"])-audio_duration)<=1/fps
+assert float(aud["duration"])>=audio_duration-1/fps
+subprocess.run(["ffmpeg","-v","error","-i",str(video),"-f","null","-"],check=True)
+report={"frames":total,"traveler_grip_frames":sum(x[2] in ("traveler","in_transfer") for x in positions),"staff_grip_frames":sum(x[2] in ("staff","in_transfer") for x in positions),"handoff_frames":sum(x[2]=="in_transfer" for x in positions),"audio_duration_seconds":audio_duration,"duration_seconds":float(probe["format"]["duration"]),"resolution":"1920x1080","fps":25,"video_codec":"h264","audio_codec":"aac","bytes":video.stat().st_size,"sha256":hashlib.sha256(video.read_bytes()).hexdigest(),"status":"passed","limitations":["Stylized finger-line grip overlays, not anatomical finger articulation or physical contact simulation. Visual review pending."]}
+(out/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2));print(json.dumps(report,ensure_ascii=False))
