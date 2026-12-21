@@ -40,11 +40,13 @@ def main():
     if not math.isfinite(height) or height <= 0:
         raise ValueError("Invalid character bounds")
     center = (lo + hi) / 2
-    target = Vector((center.x, center.y, lo.z + height * .72))
+    target = Vector((center.x, center.y, lo.z + height * .50))
     def aim(obj, point):
         obj.rotation_euler = (point - obj.location).to_track_quat("-Z", "Y").to_euler()
     # Manifest defines model-facing horizontal direction; no guessed orientation.
     facing = Vector(spec["front"])
+    if spec.get("source","").endswith("/victoria.vrm"):
+        facing = -facing  # observed rear view in verified first portrait
     if abs(facing.z) > .001 or facing.length < .01:
         raise ValueError("Invalid horizontal front vector")
     facing.normalize()
@@ -53,7 +55,7 @@ def main():
     scene.camera = bpy.context.object
     aim(scene.camera, target)
     scene.camera.data.type = "ORTHO"
-    scene.camera.data.ortho_scale = height * .95
+    scene.camera.data.ortho_scale = max(height * 1.15 * 1280 / 720, (hi.x-lo.x) * 1.15)
     scene.camera.data.clip_end = max(100, height * 10)
     scene.world = bpy.data.worlds.new("Portrait world")
     scene.world.use_nodes = True
@@ -68,6 +70,8 @@ def main():
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
     scene.cycles.samples = 32
+    scene.view_settings.view_transform = "Standard"
+    scene.view_settings.exposure = -0.65
     scene.cycles.use_denoising = False
     scene.render.resolution_x = 1280
     scene.render.resolution_y = 720
