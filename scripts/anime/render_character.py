@@ -194,7 +194,9 @@ def main():
                 ramp=tree.nodes.new("ShaderNodeValToRGB")
                 ramp.color_ramp.interpolation="CONSTANT"
                 ramp.color_ramp.elements[0].position=0
-                ramp.color_ramp.elements[0].color=(.56,.60,.72,1)
+                facial = "SKIN" in mat.name and "Face" in mat.name
+                eye_detail = any(k in mat.name for k in ("Eye","Brow","Eyelash","Mouth"))
+                ramp.color_ramp.elements[0].color=(.88,.80,.82,1) if facial else ((1,1,1,1) if eye_detail else (.56,.60,.72,1))
                 ramp.color_ramp.elements[1].position=.38
                 ramp.color_ramp.elements[1].color=(1,1,1,1)
                 tree.links.new(dot.outputs["Value"],ramp.inputs[0])
@@ -215,6 +217,28 @@ def main():
             raise ValueError("No emission material converted; inspect logged node graphs")
         scene.view_settings.exposure = -.25
     (out/"lighting.json").write_text(json.dumps(lighting_report,indent=2))
+    if spec.get("source","").endswith("/victoria.vrm"):
+        # Alpha-derived outer contour: preserve transparent hair cutouts, composite over neutral background.
+        scene.render.film_transparent = True
+        scene.use_nodes = True
+        tree = scene.node_tree
+        tree.nodes.clear()
+        layers = tree.nodes.new("CompositorNodeRLayers")
+        dilate = tree.nodes.new("CompositorNodeDilateErode")
+        dilate.distance = 2
+        tree.links.new(layers.outputs["Alpha"],dilate.inputs[0])
+        ink = tree.nodes.new("CompositorNodeSetAlpha")
+        ink.inputs["Image"].default_value = (.035,.025,.045,1)
+        tree.links.new(dilate.outputs[0],ink.inputs["Alpha"])
+        bg = tree.nodes.new("CompositorNodeAlphaOver")
+        bg.inputs[1].default_value = (.24,.28,.34,1)
+        tree.links.new(ink.outputs[0],bg.inputs[2])
+        over = tree.nodes.new("CompositorNodeAlphaOver")
+        tree.links.new(bg.outputs[0],over.inputs[1])
+        tree.links.new(layers.outputs["Image"],over.inputs[2])
+        output = tree.nodes.new("CompositorNodeComposite")
+        tree.links.new(over.outputs[0],output.inputs[0])
+        (out/"outline.json").write_text(json.dumps({"method":"alpha silhouette dilation","radius_px":2,"face_shadow":"soft warm band","eye_detail":"unshaded","visual_acceptance":False},indent=2))
     scene.render.filepath = str(image)
     start = time.monotonic()
     bpy.ops.render.render(write_still=True)
