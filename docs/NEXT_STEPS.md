@@ -330,3 +330,9 @@ Start Daily English course data foundation. Do not build IELTS-only flows.
 - Merge 36b6c432ca7af2ecbfa0a9973256160122f025d6; CI 50719934984 job 156509579408 success.
 - 517 frames; maximum palm step 46.099142 SVG units for both roles; 6 transfer frames; 20.68s video / 20.655964s audio; artifact 17403623588.
 - Numerical motion checks passed; visual review pending. Next: constrain reach using two-link arm geometry and reduce the transfer distance to a reachable shared contact region.
+
+
+## Accepted PR #24 — two-link IK
+- Merge 3f8ae3c8f317c46c2a9e91a78bb7d0d6a8a05d09; CI 50723174545 job 156519909753 success.
+- 518 frames, 20.72s video / 20.690794s audio; max segment error 8.5265e-14 SVG units; max palm step 45.9557; artifact 17405745243.
+- Numerical geometry passed; provisional arm proportions and visual quality pending. Next: improve prop/hand layering and export transfer-specific review frames.
