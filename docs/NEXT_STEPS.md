@@ -299,3 +299,10 @@ Start Daily English course data foundation. Do not build IELTS-only flows.
 - 502 frames, mouth 264, blink 18, nod 48, arm 40, transfer 12; video 20.08s, source audio 20.063855s; 1080p25 H264/AAC; 558145 bytes; artifact 17397686537 (533023 bytes).
 - Procedural preview; visual review and anatomical contact pending.
 - Next: speaker-focused eased camera framing and visual review keyframes, preserving full audio and subtitles.
+
+
+## Accepted PR #19 — speaker camera
+- Merge d2c33fe79773cb1332fcc4045fed13b9d4ef8c8d; CI 50707212493 job 156469336235 success.
+- 511 frames, 20.44s video / 20.423764s audio, 1080p25 H264/AAC; camera pan 239.948 SVG units; 8 review keyframes; artifact 17399390142.
+- Visual review pending; automated camera and media checks passed.
+- Next: correct repeated passport ownership reset and add continuity regression tests before further visual polish.
