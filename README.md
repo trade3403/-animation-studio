@@ -297,3 +297,9 @@ Daily English initial scope:
 - Commit 9e82ad9052ae2b3b6a8d5964079fa9718da6c4b1; fixture CI 50796188965 job 156758553075 and motion CI 50796189109 job 156758552654 success.
 - Artifact 17435862992 independently downloaded; MP4 SHA256 361bf917aa54597a552db46fd14c0fe0d50af2cf9945e09b44378871caaae175 verified; ffprobe 1280x720 30 FPS 90 frames 3 s; 90 unique frame hashes, CPU motion render 85.405874857 s.
 - Static portrait inspected: centered full body, arms lowered, improved framing; pale materials and unsuitable costume remain. Visual acceptance false. Next controlled lighting/material preview, preserving textures and alpha.
+
+
+## V28 contrast lighting technical checkpoint
+- Commit 7697fda9782795433f2b55dc5b2aa8a7cd89337e; fixture CI 50801051242 job 156774971277 and motion CI 50801051310 job 156774971630 success.
+- Artifact 17437164789 independently verified MP4 SHA256 c9f35a561cae2125a0cab0bdf18b85b6ac4397c65c1493cb38ba06e0b3db69a2; 1280x720 30 FPS 90 frames 3 s, CPU render 85.447875725 s.
+- lighting.json materials_adjusted=0: Principled-only adjustment did not affect imported material graph. Portrait remains pale; visual acceptance false. Next explicitly handle emission-based textured surfaces and verify nonzero conversions.
