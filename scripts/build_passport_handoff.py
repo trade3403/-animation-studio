@@ -8,7 +8,7 @@ a=p.parse_args()
 if a.fps<10 or a.fps>60: raise SystemExit("fps must be 10..60")
 events=json.loads(Path(a.cues).read_text())["events"]
 handoffs=[e for e in events if e["gesture"]=="passport_present"]
-if not handoffs: raise SystemExit("no passport presentation cue found")
+if len(handoffs)!=1: raise SystemExit("expected exactly one passport presentation cue")
 end=max(e["end"] for e in events)
 frames=[]
 for i in range(math.ceil(end*a.fps)):

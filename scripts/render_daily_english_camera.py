@@ -67,6 +67,7 @@ for i,state in enumerate(states):
  elif owner=="in_transfer":
   e=next((e for e in handoffs if e["start"]<=state["time"]<=e["end"]),None)
   q=0.5 if e is None else max(0,min(1,(state["time"]-e["start"])/(e["end"]-e["start"])))
+  q=max(0,min(1,(q-.2)/.6))
   q=q*q*(3-2*q);x=825+190*q;y=555+45*q
  else: x,y=1015,600
  prop.set("transform",f"translate({x:.2f} {y:.2f})")
@@ -87,6 +88,12 @@ for i,state in enumerate(states):
 # Assert single shared prop and continuous bounded position path.
 assert len(positions)==total and all(0<=x<=1920 and 0<=y<=1080 for x,y,_ in positions)
 assert all(positions[i][2] in ("traveler","in_transfer","staff") for i in range(total))
+rank={"traveler":0,"in_transfer":1,"staff":2}
+assert all(rank[b[2]]>=rank[a[2]] for a,b in zip(positions,positions[1:]))
+assert all(b[0]>=a[0]-1e-6 for a,b in zip(positions,positions[1:]))
+assert positions[0][2]=="traveler" and positions[-1][2]=="staff"
+assert sum(e["gesture"]=="passport_present" for e in arm_events)==1
+print("PASS single forward passport transfer without ownership reset")
 audio=out/"audio/dialogue.wav";srt=out/"audio/subtitles.srt";video=out/"daily-english-airport-camera.mp4"
 subprocess.run(["ffmpeg","-y","-framerate","25","-i",str(frames/"frame-%06d.png"),"-i",str(audio),"-vf","subtitles='"+str(srt.resolve()).replace(':',chr(92)+':')+"'","-c:v","libx264","-preset","fast","-pix_fmt","yuv420p","-af","apad","-t",str(total/fps),"-c:a","aac","-movflags","+faststart",str(video)],check=True)
 probe=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-show_format","-of","json",str(video)]))
