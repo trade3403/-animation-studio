@@ -440,3 +440,8 @@ Start Daily English course data foundation. Do not build IELTS-only flows.
 ## V28 rig export regression checkpoint
 - 78c68f9d019c715cef3a2e14edfcfc65de391b2d: fixture 50848207431, female 50848207729, male 50848207464 all completed successfully. d4b8a77e5544587c399a366a01be7eb1bbcae514: fixture 50848214977 success. These are workflow status checks, not proof of pair rendering or save-rig branch coverage.
 - Pair-specific validation remains pending; no visual acceptance claimed.
+
+
+## V28 pair technical checkpoint
+- Commit f8ff44e58ae131e43345029a477bc80cadf59705; CI 50858938189 job 156975303074 success; artifact 17462989200 independently verified MP4 SHA256 4d4a54239a28cc6fe12e3189e7a6f4d37a9c2922c13547fa88091794248b68b0; 1280x720, 150 frames, 30 FPS, 5 s, 166+91 bones, 313.866532188 s render.
+- Visual inspection at 1 s reveals large white sphere occluding male legs. Visual gate false. Next preserve only scene-linked skinned meshes and their hierarchy, exclude helper objects and inspect output.
