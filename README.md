@@ -263,3 +263,8 @@ Daily English initial scope:
 ## SVG track: accepted PR #31
 - Merge 46266b23271197ec87e4f2769492c78ff4518052; CI 50739060365 job 156569812579 success; 607 native 30fps frames, 20.233333s video / 20.203175s audio, 1080p H264/AAC, 1005280 bytes; artifact 17411661603; SHA256 22afdf54d2f8b015499d4f4ccf5457382f8005629c73b82c68889df4f45041f1.
 - Dimensional lighting scene rendered successfully; visual acceptance pending. Next SVG-only stage: background parallax with independent plane/window depth, preserving character and prop coordinates.
+
+
+## SVG track: accepted PR #32
+- Merge 4bcedd4779150c71406b83f2554aff6e3ad4eb3c; CI 50742509250 job 156580780180 success; 611 frames, 20.366984s video / 20.354104s audio, 1080p30, 1000725 bytes, SHA256 6186ba2be10117663a332e6d3586bb20b1b9ec45c94b6979da4885ca62d053c5.
+- Far layer compensation range 57.6 SVG units, relative camera motion 28%; visual acceptance pending. Next: coordinated breathing and shoulder motion preserving prop anchors.
