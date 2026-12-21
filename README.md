@@ -273,3 +273,9 @@ Daily English initial scope:
 - Tested 6944d7ecf1ebcca47d73c98be092852a13166dd2; CI 50769932051 job 156669842009 success; artifact 17424776805.
 - CPU 1280x720, 1.732807698 s, peak RSS 463328 KiB, 166 bones, 4 meshes; PNG 828339 bytes; SHA256 14221196782b408124490a9de93755f522a3285bcc7d3a9c02768c2de65ddbef independently downloaded and verified.
 - Visual inspection: front-facing, head and feet visible; small and high in frame, T-pose, washed-out materials, costume unsuitable for airport. Visual gate pending. Next: natural arm pose and native skeletal motion preview, not production artwork.
+
+
+## V28 natural-pose technical checkpoint
+- Commit a4d691e1dd2e1439796e43caef94b7c948eff58f: fixture regression CI 50772532279 job 156678517955 and real portrait CI 50772532345 job 156678518082 both success.
+- Real portrait artifact 17425461231; 1280x720 CPU 1.389450451 s, RSS 493080 KiB, 166 bones, 4 meshes, PNG 825314 bytes, SHA256 0356528a4979ef4940d1f629d20efbb20912b8e2183f906c122414ef0416393f (CI report; independent visual review pending).
+- Next: optional native 90-frame skeletal motion preview at 30 FPS, no interpolation; visual acceptance remains false.
