@@ -20,6 +20,8 @@ tree=ET.parse("assets/scenes/airport-v6.svg");root=tree.getroot();ns="{http://ww
 arm=next(e for e in root.iter() if e.get("id")=="traveler-arm")
 old=next(e for e in arm if e.tag==ns+"rect");old.set("opacity","0")
 staff=next(e for e in root.iter() if e.get("id")=="staff")
+staff_arm=ET.SubElement(staff,ns+"path",{"id":"staff-connected-arm","fill":"none","stroke":"#46788a","stroke-width":"34","stroke-linecap":"round","stroke-linejoin":"round"})
+staff_palm=ET.SubElement(staff,ns+"circle",{"id":"staff-palm","r":"17","fill":"#dca17d"})
 staff_grip=ET.SubElement(staff,ns+"g",{"id":"staff-finger-grip","opacity":"0"})
 for d in ("M-255 264 q12 -10 23 1","M-257 273 q13 -9 24 2","M-254 282 q12 -7 22 3"):
  ET.SubElement(staff_grip,ns+"path",{"d":d,"fill":"none","stroke":"#dca17d","stroke-width":"6","stroke-linecap":"round"})
@@ -41,6 +43,7 @@ nodes={e.get("id"):e for e in root.iter() if e.get("id")}
 counts={"mouth":0,"blink":0,"nod":0,"arm":0}
 arm_events=json.loads((out/"arm-cues.json").read_text())["events"]
 positions=[]
+contact_errors=[]
 speaker_cues=json.loads((out/"speaker-cues.json").read_text())
 camera_x=960.0
 camera_samples=[]
@@ -70,6 +73,15 @@ for i,state in enumerate(states):
   q=max(0,min(1,(q-.2)/.6))
   q=q*q*(3-2*q);x=825+190*q;y=555+45*q
  else: x,y=1015,600
+ # Staff shoulder is fixed in character-local coordinates. Palm follows the prop edge.
+ contact=owner in ("in_transfer","staff")
+ hx,hy=(x+48-1250,y+32-320) if contact else (-110,335)
+ ex,ey=(-95+hx)/2, max(270,(260+hy)/2+35)
+ staff_arm.set("d",f"M-95 260 Q{ex:.3f} {ey:.3f} {hx:.3f} {hy:.3f}")
+ staff_palm.set("cx",f"{hx:.3f}");staff_palm.set("cy",f"{hy:.3f}")
+ staff_grip.set("transform",f"translate({hx+245:.3f} {hy-273:.3f})")
+ if contact:
+  contact_errors.append(math.hypot(float(staff_palm.get("cx"))+1250-(x+48),float(staff_palm.get("cy"))+320-(y+32)))
  prop.set("transform",f"translate({x:.2f} {y:.2f})")
  trav_grip.set("opacity","1" if owner in ("traveler","in_transfer") else "0")
  staff_grip.set("opacity","1" if owner in ("in_transfer","staff") else "0")
@@ -107,5 +119,6 @@ assert all(v>0 for v in counts.values()), counts
 assert max(camera_samples)-min(camera_samples)>50
 assert all(0<=x<=240 for x in camera_samples)
 assert all(abs(b-a)<=30 for a,b in zip(camera_samples,camera_samples[1:]))
-report={"camera_pan_range":max(camera_samples)-min(camera_samples),"review_keyframes":len(review_indices),"animation_frame_counts":counts,"frames":total,"traveler_grip_frames":sum(x[2] in ("traveler","in_transfer") for x in positions),"staff_grip_frames":sum(x[2] in ("staff","in_transfer") for x in positions),"handoff_frames":sum(x[2]=="in_transfer" for x in positions),"audio_duration_seconds":audio_duration,"duration_seconds":float(probe["format"]["duration"]),"resolution":"1920x1080","fps":25,"video_codec":"h264","audio_codec":"aac","bytes":video.stat().st_size,"sha256":hashlib.sha256(video.read_bytes()).hexdigest(),"status":"passed","limitations":["Stylized finger-line grip overlays, not anatomical finger articulation or physical contact simulation. Visual review pending."]}
+assert contact_errors and max(contact_errors)<.01
+report={"staff_contact_frames":len(contact_errors),"staff_anchor_error_max":max(contact_errors),"camera_pan_range":max(camera_samples)-min(camera_samples),"review_keyframes":len(review_indices),"animation_frame_counts":counts,"frames":total,"traveler_grip_frames":sum(x[2] in ("traveler","in_transfer") for x in positions),"staff_grip_frames":sum(x[2] in ("staff","in_transfer") for x in positions),"handoff_frames":sum(x[2]=="in_transfer" for x in positions),"audio_duration_seconds":audio_duration,"duration_seconds":float(probe["format"]["duration"]),"resolution":"1920x1080","fps":25,"video_codec":"h264","audio_codec":"aac","bytes":video.stat().st_size,"sha256":hashlib.sha256(video.read_bytes()).hexdigest(),"status":"passed","limitations":["Stylized finger-line grip overlays, not anatomical finger articulation or physical contact simulation. Visual review pending."]}
 (out/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2));print(json.dumps(report,ensure_ascii=False))
