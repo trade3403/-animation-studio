@@ -48,6 +48,16 @@ arm_events=json.loads((out/"arm-cues.json").read_text())["events"]
 positions=[]
 contact_errors=[]
 traveler_errors=[]
+reach_errors=[]
+def elbow(s,h,l1,l2,side):
+ dx,dy=h[0]-s[0],h[1]-s[1]
+ d=math.hypot(dx,dy)
+ if not abs(l1-l2)<d<l1+l2: raise ValueError(f'unreachable palm: {d}')
+ a=(l1*l1-l2*l2+d*d)/(2*d)
+ k=math.sqrt(max(0,l1*l1-a*a))*side
+ e=(s[0]+(a*dx-k*dy)/d,s[1]+(a*dy+k*dx)/d)
+ reach_errors.extend([abs(math.dist(s,e)-l1),abs(math.dist(e,h)-l2)])
+ return e
 palm_tracks={"traveler":[],"staff":[]}
 first_contact=next(i for i,s in enumerate(states) if s["owner"]=="in_transfer")
 release=next(i for i,s in enumerate(states) if s["owner"]=="staff")
@@ -90,7 +100,8 @@ for i,state in enumerate(states):
  if not held:
   tx,ty=mix((495,312),(tx,ty),smoothstep((i-release)/12))
  palm_tracks["traveler"].append((tx,ty))
- trav_sleeve.set("d",f"M103 211 Q{(103+tx)/2:.3f} {max(270,ty+25):.3f} {tx:.3f} {ty:.3f}")
+ te=elbow((103,211),(tx,ty),230,200,1)
+ trav_sleeve.set("d",f"M103 211 L{te[0]:.3f} {te[1]:.3f} L{tx:.3f} {ty:.3f}")
  trav_palm.set("cx",f"{tx:.3f}");trav_palm.set("cy",f"{ty:.3f}")
  trav_grip.set("transform",f"translate({tx-295:.3f} {ty-250:.3f})")
  if held:
@@ -101,8 +112,8 @@ for i,state in enumerate(states):
  if not contact:
   hx,hy=mix((-110,335),(-377,267),smoothstep((i-first_contact+12)/12))
  palm_tracks["staff"].append((hx,hy))
- ex,ey=(-95+hx)/2, max(270,(260+hy)/2+35)
- staff_arm.set("d",f"M-95 260 Q{ex:.3f} {ey:.3f} {hx:.3f} {hy:.3f}")
+ ex,ey=elbow((-95,260),(hx,hy),160,140,-1)
+ staff_arm.set("d",f"M-95 260 L{ex:.3f} {ey:.3f} L{hx:.3f} {hy:.3f}")
  staff_palm.set("cx",f"{hx:.3f}");staff_palm.set("cy",f"{hy:.3f}")
  staff_grip.set("transform",f"translate({hx+245:.3f} {hy-273:.3f})")
  if contact:
@@ -148,5 +159,6 @@ assert contact_errors and max(contact_errors)<.01
 assert traveler_errors and max(traveler_errors)<.01
 max_steps={role:max(math.dist(a,b) for a,b in zip(track,track[1:])) for role,track in palm_tracks.items()}
 assert all(step<=65 for step in max_steps.values()),max_steps
-report={"max_palm_step_svg_units":max_steps,"traveler_contact_frames":len(traveler_errors),"traveler_anchor_error_max":max(traveler_errors),"staff_contact_frames":len(contact_errors),"staff_anchor_error_max":max(contact_errors),"camera_pan_range":max(camera_samples)-min(camera_samples),"review_keyframes":len(review_indices),"animation_frame_counts":counts,"frames":total,"traveler_grip_frames":sum(x[2] in ("traveler","in_transfer") for x in positions),"staff_grip_frames":sum(x[2] in ("staff","in_transfer") for x in positions),"handoff_frames":sum(x[2]=="in_transfer" for x in positions),"audio_duration_seconds":audio_duration,"duration_seconds":float(probe["format"]["duration"]),"resolution":"1920x1080","fps":25,"video_codec":"h264","audio_codec":"aac","bytes":video.stat().st_size,"sha256":hashlib.sha256(video.read_bytes()).hexdigest(),"status":"passed","limitations":["Stylized finger-line grip overlays, not anatomical finger articulation or physical contact simulation. Visual review pending."]}
+assert reach_errors and max(reach_errors)<1e-6
+report={"max_arm_segment_error":max(reach_errors),"max_palm_step_svg_units":max_steps,"traveler_contact_frames":len(traveler_errors),"traveler_anchor_error_max":max(traveler_errors),"staff_contact_frames":len(contact_errors),"staff_anchor_error_max":max(contact_errors),"camera_pan_range":max(camera_samples)-min(camera_samples),"review_keyframes":len(review_indices),"animation_frame_counts":counts,"frames":total,"traveler_grip_frames":sum(x[2] in ("traveler","in_transfer") for x in positions),"staff_grip_frames":sum(x[2] in ("staff","in_transfer") for x in positions),"handoff_frames":sum(x[2]=="in_transfer" for x in positions),"audio_duration_seconds":audio_duration,"duration_seconds":float(probe["format"]["duration"]),"resolution":"1920x1080","fps":25,"video_codec":"h264","audio_codec":"aac","bytes":video.stat().st_size,"sha256":hashlib.sha256(video.read_bytes()).hexdigest(),"status":"passed","limitations":["Stylized finger-line grip overlays, not anatomical finger articulation or physical contact simulation. Visual review pending."]}
 (out/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2));print(json.dumps(report,ensure_ascii=False))
