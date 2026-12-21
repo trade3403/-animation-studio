@@ -48,6 +48,14 @@ arm_events=json.loads((out/"arm-cues.json").read_text())["events"]
 positions=[]
 contact_errors=[]
 traveler_errors=[]
+palm_tracks={"traveler":[],"staff":[]}
+first_contact=next(i for i,s in enumerate(states) if s["owner"]=="in_transfer")
+release=next(i for i,s in enumerate(states) if s["owner"]=="staff")
+def smoothstep(q):
+ q=max(0,min(1,q))
+ return q*q*(3-2*q)
+def mix(a,b,q):
+ return tuple(x+(y-x)*q for x,y in zip(a,b))
 speaker_cues=json.loads((out/"speaker-cues.json").read_text())
 camera_x=960.0
 camera_samples=[]
@@ -79,6 +87,9 @@ for i,state in enumerate(states):
  else: x,y=1015,600
  held=owner in ("traveler","in_transfer")
  tx,ty=(x-520,y+32-320) if held else (240+20*math.sin(math.radians(angle)),290-40*math.sin(math.radians(angle)))
+ if not held:
+  tx,ty=mix((495,312),(tx,ty),smoothstep((i-release)/12))
+ palm_tracks["traveler"].append((tx,ty))
  trav_sleeve.set("d",f"M103 211 Q{(103+tx)/2:.3f} {max(270,ty+25):.3f} {tx:.3f} {ty:.3f}")
  trav_palm.set("cx",f"{tx:.3f}");trav_palm.set("cy",f"{ty:.3f}")
  trav_grip.set("transform",f"translate({tx-295:.3f} {ty-250:.3f})")
@@ -87,6 +98,9 @@ for i,state in enumerate(states):
  # Staff shoulder is fixed in character-local coordinates. Palm follows the prop edge.
  contact=owner in ("in_transfer","staff")
  hx,hy=(x+48-1250,y+32-320) if contact else (-110,335)
+ if not contact:
+  hx,hy=mix((-110,335),(-377,267),smoothstep((i-first_contact+12)/12))
+ palm_tracks["staff"].append((hx,hy))
  ex,ey=(-95+hx)/2, max(270,(260+hy)/2+35)
  staff_arm.set("d",f"M-95 260 Q{ex:.3f} {ey:.3f} {hx:.3f} {hy:.3f}")
  staff_palm.set("cx",f"{hx:.3f}");staff_palm.set("cy",f"{hy:.3f}")
@@ -132,5 +146,7 @@ assert all(0<=x<=240 for x in camera_samples)
 assert all(abs(b-a)<=30 for a,b in zip(camera_samples,camera_samples[1:]))
 assert contact_errors and max(contact_errors)<.01
 assert traveler_errors and max(traveler_errors)<.01
-report={"traveler_contact_frames":len(traveler_errors),"traveler_anchor_error_max":max(traveler_errors),"staff_contact_frames":len(contact_errors),"staff_anchor_error_max":max(contact_errors),"camera_pan_range":max(camera_samples)-min(camera_samples),"review_keyframes":len(review_indices),"animation_frame_counts":counts,"frames":total,"traveler_grip_frames":sum(x[2] in ("traveler","in_transfer") for x in positions),"staff_grip_frames":sum(x[2] in ("staff","in_transfer") for x in positions),"handoff_frames":sum(x[2]=="in_transfer" for x in positions),"audio_duration_seconds":audio_duration,"duration_seconds":float(probe["format"]["duration"]),"resolution":"1920x1080","fps":25,"video_codec":"h264","audio_codec":"aac","bytes":video.stat().st_size,"sha256":hashlib.sha256(video.read_bytes()).hexdigest(),"status":"passed","limitations":["Stylized finger-line grip overlays, not anatomical finger articulation or physical contact simulation. Visual review pending."]}
+max_steps={role:max(math.dist(a,b) for a,b in zip(track,track[1:])) for role,track in palm_tracks.items()}
+assert all(step<=65 for step in max_steps.values()),max_steps
+report={"max_palm_step_svg_units":max_steps,"traveler_contact_frames":len(traveler_errors),"traveler_anchor_error_max":max(traveler_errors),"staff_contact_frames":len(contact_errors),"staff_anchor_error_max":max(contact_errors),"camera_pan_range":max(camera_samples)-min(camera_samples),"review_keyframes":len(review_indices),"animation_frame_counts":counts,"frames":total,"traveler_grip_frames":sum(x[2] in ("traveler","in_transfer") for x in positions),"staff_grip_frames":sum(x[2] in ("staff","in_transfer") for x in positions),"handoff_frames":sum(x[2]=="in_transfer" for x in positions),"audio_duration_seconds":audio_duration,"duration_seconds":float(probe["format"]["duration"]),"resolution":"1920x1080","fps":25,"video_codec":"h264","audio_codec":"aac","bytes":video.stat().st_size,"sha256":hashlib.sha256(video.read_bytes()).hexdigest(),"status":"passed","limitations":["Stylized finger-line grip overlays, not anatomical finger articulation or physical contact simulation. Visual review pending."]}
 (out/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2));print(json.dumps(report,ensure_ascii=False))
