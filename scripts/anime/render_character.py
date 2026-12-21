@@ -149,6 +149,34 @@ def main():
         scene.render.image_settings.color_mode = "RGB"
         scene.render.resolution_percentage = 100
         scene.cycles.samples = 32
+    # Controlled textured lighting candidate; retain imported alpha and texture links.
+    lighting_report = {"mode":"original","materials_adjusted":0}
+    if spec.get("source","").endswith("/victoria.vrm"):
+        scene.world.node_tree.nodes["Background"].inputs[1].default_value = .12
+        lamps = [o for o in scene.objects if o.type=="LIGHT"]
+        for lamp, power, size in zip(lamps,(105,32,85),(.65,1.2,.45)):
+            lamp.data.energy = power*height**2
+            lamp.data.size = height*size
+        materials = {m for obj in meshes for m in obj.data.materials if m and m.use_nodes}
+        for mat in materials:
+            tree = mat.node_tree
+            for node in list(tree.nodes):
+                if node.type != "BSDF_PRINCIPLED":
+                    continue
+                node.inputs["Roughness"].default_value = .85
+                node.inputs["Specular IOR Level"].default_value = .18
+                color = node.inputs["Base Color"]
+                if color.is_linked:
+                    source = color.links[0].from_socket
+                    adjust = tree.nodes.new("ShaderNodeHueSaturation")
+                    adjust.inputs["Saturation"].default_value = 1.18
+                    adjust.inputs["Value"].default_value = .92
+                    tree.links.new(source,adjust.inputs["Color"])
+                    tree.links.new(adjust.outputs["Color"],color)
+                lighting_report["materials_adjusted"] += 1
+        lighting_report["mode"]="textured contrast lighting candidate; not cel shading"
+        scene.view_settings.exposure = -.25
+    (out/"lighting.json").write_text(json.dumps(lighting_report,indent=2))
     scene.render.filepath = str(image)
     start = time.monotonic()
     bpy.ops.render.render(write_still=True)
