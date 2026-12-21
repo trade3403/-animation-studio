@@ -1,5 +1,11 @@
 name: V28 character import integration
 on:
+  push:
+    branches:
+      - 'feat/v28-anime-render-engine'
+    paths:
+      - 'scripts/anime/**'
+      - '.github/workflows/anime-character.yml'
   pull_request:
     paths:
       - 'scripts/anime/**'
