@@ -1,4 +1,4 @@
-import bpy, math, json, time
+import bpy, math, json, time, hashlib, resource
 from pathlib import Path
 from mathutils import Vector
 
@@ -7,8 +7,9 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 scene=bpy.context.scene
 scene.render.engine="CYCLES"
 scene.cycles.device="CPU"
-scene.cycles.samples=16
-scene.cycles.use_denoising=True
+scene.cycles.samples=64
+# Ubuntu Blender 4.0.2 is built without OpenImageDenoiser.
+scene.cycles.use_denoising=False
 scene.render.resolution_x=960
 scene.render.resolution_y=540
 scene.render.resolution_percentage=100
@@ -39,7 +40,9 @@ def cube(name,loc,scale,material):
  bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
  o.data.materials.append(material)
  mod=o.modifiers.new("Soft edges","BEVEL");mod.width=.045;mod.segments=3
- o.modifiers.new("Normals","WEIGHTED_NORMAL")
+ if hasattr(o.data,"use_auto_smooth"):
+  o.data.use_auto_smooth=True
+  o.modifiers.new("Normals","WEIGHTED_NORMAL")
  return o
 def sphere(name,loc,scale,material):
  bpy.ops.mesh.primitive_uv_sphere_add(segments=32,ring_count=16,location=loc)
@@ -71,6 +74,6 @@ bpy.ops.render.render(write_still=True)
 elapsed=time.monotonic()-start
 assert (out/"preview.png").stat().st_size>1000
 bpy.ops.wm.save_as_mainfile(filepath=str((out/"preview.blend").resolve()))
-report={"blender":bpy.app.version_string,"engine":scene.render.engine,"device":scene.cycles.device,"resolution":[960,540],"samples":16,"render_seconds":elapsed,"image_bytes":(out/"preview.png").stat().st_size,"scope":"procedural lighting mannequin only; no licensed anime character, rig or motion yet","visual_acceptance":False}
+report={"blender":bpy.app.version_string,"engine":scene.render.engine,"device":scene.cycles.device,"resolution":[960,540],"samples":scene.cycles.samples,"denoising":scene.cycles.use_denoising,"render_seconds":elapsed,"peak_rss_kib":resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,"image_sha256":hashlib.sha256((out/"preview.png").read_bytes()).hexdigest(),"image_bytes":(out/"preview.png").stat().st_size,"scope":"procedural lighting mannequin only; no licensed anime character, rig or motion yet","visual_acceptance":False}
 (out/"report.json").write_text(json.dumps(report,indent=2))
 print(json.dumps(report))
