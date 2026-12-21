@@ -366,3 +366,9 @@ Start Daily English course data foundation. Do not build IELTS-only flows.
 - Blender 4.0.2, Python 3.12.3, NumPy 1.26.4. GLB export/import, corrupted digest rejection, armature modifier and PNG integrity checks passed.
 - CPU 1280x720, 9.039641302 s, peak RSS 313600 KiB, PNG 766288 bytes; SHA256 0b4af30103374144f174f956fa2c3b991c679d376be0745f8b6fe9734812f5fb (CI verified; not independently downloaded).
 - Fixture only: 2 meshes, 1 bone; no anime art or motion acceptance. Next: acquire and verify a commercially usable and redistributable rigged anime character, render real portrait before native motion sample. No paid runner or production batch.
+
+
+## V28 real rigged anime portrait technical checkpoint
+- Tested 2aeefe6483df90d00ee53593a96fba081b40013b; CI 50767570939 job 156661993396 success; artifact 17423163540.
+- 1280x720 Cycles CPU, 1.84627192 s, peak RSS 470320 KiB, 4 meshes, 166 bones; PNG 930011 bytes, SHA256 2eec495b867d06b386e8647280b08b0b2209db9c4ccf2637d691ca561543b36f independently downloaded and verified.
+- Visual inspection: rear-facing T pose, washed-out materials, cropped head/feet. Visual gate NOT passed. Next fix orientation, full-body framing, color and natural pose before 3–5s skeletal animation. Candidate embedded VRoid terms verified; official distribution equivalence not independently established.
