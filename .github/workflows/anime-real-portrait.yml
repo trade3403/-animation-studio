@@ -17,13 +17,15 @@ jobs:
       - name: Fetch and verify CC0 Victoria Rubin candidate
         run: |
           mkdir -p character-candidate
-          curl --fail --location --retry 2 --max-time 120 https://raw.githubusercontent.com/lumaqube/App-Avatar/main/public/avatars/victoria.vrm -o character-candidate/victoria.glb
+          curl --fail --location --retry 2 --max-time 120 https://raw.githubusercontent.com/lumaqube/App-Avatar/5348c8896d8fcb35439a1e90eae8cc0f3008a383/public/avatars/victoria.vrm -o character-candidate/victoria.glb
           python - <<'PY'
           import hashlib,json,struct,pathlib
           p=pathlib.Path("character-candidate/victoria.glb")
           b=p.read_bytes()
           expected="b1372131bdbf233f46320146d565f342a7e4f6f4b8f2aefb301f1a283ec07e1e"
-          assert hashlib.sha256(b).hexdigest()==expected, "Candidate differs from independently published digest; review before use"
+          print("Observed SHA256:", hashlib.sha256(b).hexdigest(), flush=True)
+          print("Expected SHA256:", expected, flush=True)
+          assert hashlib.sha256(b).hexdigest()==expected, "Candidate digest mismatch; provenance review required"
           assert b[:4]==b"glTF" and struct.unpack_from("<II",b,4)==(2,len(b))
           n,kind=struct.unpack_from("<II",b,12)
           assert kind==0x4e4f534a
@@ -32,7 +34,7 @@ jobs:
           print(json.dumps(meta,ensure_ascii=False))
           assert meta.get("allowedUserName")=="Everyone" and meta.get("commercialUssageName")=="Allow"
           assert g.get("skins") and g.get("images")
-          spec={"source":"https://raw.githubusercontent.com/lumaqube/App-Avatar/main/public/avatars/victoria.vrm","author":"pixiv Inc. / VRoid Project","version":"beta AvatarSample_4; content pinned by SHA256","license":"CC0-1.0","license_source":"https://vroid.pixiv.help/hc/en-us/articles/360014900233","commercial_use_reviewed":True,"redistribution_reviewed":True,"file":p.name,"sha256":expected,"front":[0,-1,0]}
+          spec={"source":"https://raw.githubusercontent.com/lumaqube/App-Avatar/5348c8896d8fcb35439a1e90eae8cc0f3008a383/public/avatars/victoria.vrm","author":"pixiv Inc. / VRoid Project","version":"beta AvatarSample_4; content pinned by SHA256","license":"CC0-1.0","license_source":"https://vroid.pixiv.help/hc/en-us/articles/360014900233","commercial_use_reviewed":True,"redistribution_reviewed":True,"file":p.name,"sha256":expected,"front":[0,-1,0]}
           p.with_name("manifest.json").write_text(json.dumps(spec,indent=2))
           PY
       - name: Render real rigged candidate
