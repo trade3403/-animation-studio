@@ -130,16 +130,16 @@ def main():
     (out/"gaze.json").write_text(json.dumps({"samples":gaze,"visual_eye_contact_verified":False},indent=2))
     # Animate native eyelid morphs, not eye scaling or image overlays.
     import struct
-    def vrm_blink_bindings(path):
+    def vrm_blink_bindings(path,preset='blink'):
         data=Path(path).read_bytes()
         size,kind=struct.unpack_from("<II",data,12)
         assert kind==0x4e4f534a
         doc=json.loads(data[20:20+size])
         groups=doc["extensions"]["VRM"]["blendShapeMaster"]["blendShapeGroups"]
-        selected=[g for g in groups if g.get("presetName","").lower()=="blink"]
-        if not selected:
+        selected=[g for g in groups if g.get("presetName","").lower()==preset]
+        if not selected and preset=="blink":
             selected=[g for g in groups if g.get("presetName","").lower() in ("blink_l","blink_r")]
-        assert selected,"VRM blink expression missing"
+        assert selected,"VRM expression missing: "+preset
         result=[]
         for group in selected:
             for bind in group["binds"]:
@@ -188,6 +188,34 @@ def main():
                 assert abs(key.value-expected)<.001,(obj.name,key.name,frame,key.value)
             blink_report.append({"character":index,"mesh":obj.name,"morph":key.name,"centers":centers})
     (out/"blink.json").write_text(json.dumps({"native_shape_keys":True,"targets":blink_report,"visual_acceptance":False},indent=2))
+    emotion_report=[]
+    for index,objects in enumerate((first,second)):
+        source=Path("character-candidate" if index==0 else "male-candidate")
+        manifest=json.loads((source/"manifest.json").read_text())
+        bindings=vrm_blink_bindings(source/manifest["file"],"joy")
+        for mesh_name,idx,target_name,weight in bindings:
+            matches=[]
+            for obj in objects:
+                if obj.type!="MESH" or not obj.data.shape_keys:
+                    continue
+                names={obj.name,obj.data.name}
+                names|={n.rsplit(".",1)[0] for n in names if n.rsplit(".",1)[-1].isdigit()}
+                if mesh_name in names:
+                    key=obj.data.shape_keys.key_blocks.get(target_name) or obj.data.shape_keys.key_blocks.get("target_"+str(idx))
+                    if key is not None:
+                        matches.append((obj,key))
+            assert len(matches)==1,(mesh_name,idx,len(matches))
+            obj,key=matches[0]
+            assert not any(b["character"]==index and b["morph"]==key.name for b in blink_report),"Joy overlaps blink target"
+            center=50 if index==0 else 110
+            for frame in range(1,151):
+                key.value=.35*weight*max(0,1-abs(frame-center)/25)
+                key.keyframe_insert(data_path="value",frame=frame)
+            scene.frame_set(center)
+            assert abs(key.value-.35*weight)<.001
+            emotion_report.append({"character":index,"mesh":obj.name,"morph":key.name,"preset":"joy","peak":.35*weight})
+    assert {r["character"] for r in emotion_report}=={0,1}
+    (out/"emotion.json").write_text(json.dumps({"targets":emotion_report,"visual_acceptance":False},indent=2))
     samples=[]
     for frame in (1,38,75,112,150):
         scene.frame_set(frame)
