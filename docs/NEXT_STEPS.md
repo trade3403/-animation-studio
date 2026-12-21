@@ -445,3 +445,8 @@ Start Daily English course data foundation. Do not build IELTS-only flows.
 ## V28 pair technical checkpoint
 - Commit f8ff44e58ae131e43345029a477bc80cadf59705; CI 50858938189 job 156975303074 success; artifact 17462989200 independently verified MP4 SHA256 4d4a54239a28cc6fe12e3189e7a6f4d37a9c2922c13547fa88091794248b68b0; 1280x720, 150 frames, 30 FPS, 5 s, 166+91 bones, 313.866532188 s render.
 - Visual inspection at 1 s reveals large white sphere occluding male legs. Visual gate false. Next preserve only scene-linked skinned meshes and their hierarchy, exclude helper objects and inspect output.
+
+
+## V28 pair helper exclusion checkpoint
+- aca93111760fa4743933c2472b2371ede38bba2a: pair CI 50864336005 job 156994223548 and fixture CI 50864335959 success. Logs exclude Icosphere and Icosphere.001; artifact 17466470506, MP4 SHA256 4732ea352d433f22bd11433b746330617a2e45c9de81e306bf3c0f9e6137127f. Independent visual review pending.
+- Next: shared-scene conversation blocking with inward-facing characters and staggered gestures; visual gate remains false.
