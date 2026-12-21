@@ -5,14 +5,15 @@ import cairosvg
 p=argparse.ArgumentParser()
 p.add_argument("--lesson",default="lessons/daily-english/airport-check-in-a1-001.json")
 p.add_argument("--locale",default="zh-CN")
+p.add_argument("--fps",type=int,choices=[25,30,60],default=30)
 a=p.parse_args()
 out=Path("artifacts-camera");frames=out/"frames";frames.mkdir(parents=True,exist_ok=True)
 subprocess.run(["python","scripts/render_lesson_audio.py","--lesson",a.lesson,"--locale",a.locale,"--out",str(out/"audio")],check=True)
 subprocess.run(["python","scripts/build_speaker_cues.py",a.lesson,str(out/"audio/subtitles.srt"),str(out/"speaker-cues.json")],check=True)
 subprocess.run(["python","scripts/build_arm_gesture_cues.py","--cues",str(out/"speaker-cues.json"),"--out",str(out/"arm-cues.json")],check=True)
-subprocess.run(["python","scripts/build_passport_handoff.py","--cues",str(out/"arm-cues.json"),"--fps","25","--out",str(out/"passport-states.json")],check=True)
+subprocess.run(["python","scripts/build_passport_handoff.py","--cues",str(out/"arm-cues.json"),"--fps",str(a.fps),"--out",str(out/"passport-states.json")],check=True)
 subprocess.run(["python","scripts/build_expressive_cues.py","--cues",str(out/"speaker-cues.json"),"--out",str(out/"expressive.json")],check=True)
-subprocess.run(["python","scripts/build_mouth_envelope.py","--audio",str(out/"audio/dialogue.wav"),"--cues",str(out/"speaker-cues.json"),"--out",str(out/"mouth.json"),"--frame-ms","40"],check=True)
+subprocess.run(["python","scripts/build_mouth_envelope.py","--audio",str(out/"audio/dialogue.wav"),"--cues",str(out/"speaker-cues.json"),"--out",str(out/"mouth.json"),"--frame-ms","20"],check=True)
 expressive=json.loads((out/"expressive.json").read_text())["events"]
 mouth=json.loads((out/"mouth.json").read_text())["frames"]
 states=json.loads((out/"passport-states.json").read_text())["frames"]
@@ -41,7 +42,7 @@ staff.remove(staff_grip)
 root.append(trav_grip)
 root.append(staff_grip)
 assert list(root).index(prop)<list(root).index(trav_grip)<list(root).index(staff_grip)
-fps=25
+fps=a.fps
 with __import__("wave").open(str(out/"audio/dialogue.wav")) as wav:
  audio_duration=wav.getnframes()/wav.getframerate()
 total=math.ceil(audio_duration*fps)
@@ -96,7 +97,7 @@ transfer_review.update([max(0,min(transfer_review)-1),min(total-1,max(transfer_r
 review_indices.update(transfer_review)
 for i,state in enumerate(states):
  t=i/fps
- m=mouth[min(i,len(mouth)-1)]
+ m=mouth[min(int(t*50),len(mouth)-1)]
  for role in ("staff","traveler"):
   speaking=m["mouth_open"] and m["speaker"]==role
   blink=any(e["type"]=="blink" and e["target"]==role and e["start"]<=t<e["end"] for e in expressive)
@@ -120,7 +121,7 @@ for i,state in enumerate(states):
  held=owner in ("traveler","in_transfer")
  tx,ty=(x-520,y+32-320) if held else (240+20*math.sin(math.radians(angle)),290-40*math.sin(math.radians(angle)))
  if not held:
-  tx,ty=mix((435,312),(tx,ty),smoothstep((i-release)/12))
+  tx,ty=mix((435,312),(tx,ty),smoothstep((i-release)/(fps*.48)))
  if t>=boarding_start-.48:
   q=smoothstep((t-boarding_start)/(boarding_end-boarding_start))
   bx,by=955-85*q,600-20*q
@@ -136,7 +137,7 @@ for i,state in enumerate(states):
  contact=owner in ("in_transfer","staff")
  hx,hy=(x+48-1250,y+32-320) if contact else (-110,335)
  if not contact:
-  hx,hy=mix((-110,335),(-352,267),smoothstep((i-first_contact+12)/12))
+  hx,hy=mix((-110,335),(-352,267),smoothstep((i-first_contact+fps*.48)/(fps*.48)))
  if t>=boarding_start-.48:
   q=smoothstep((t-boarding_start)/(boarding_end-boarding_start))
   bx,by=955-85*q,600-20*q
@@ -166,7 +167,7 @@ for i,state in enumerate(states):
   if t<boarding_end: boarding_errors.append(math.hypot(hx+1250-bx-100,hy+320-by-20))
  cue=next((e for e in speaker_cues if e["start"]<=t<e["end"]),None)
  target=840 if cue and cue["speaker"]=="traveler" else 1080 if cue and cue["speaker"]=="staff" else 960
- camera_x+=(target-camera_x)*0.12
+ camera_x+=(target-camera_x)*(1-.88**(25/fps))
  width=1840; height=1035
  left=max(0,min(1920-width,camera_x-width/2))
  root.set("viewBox",f"{left:.3f} 0 {width} {height}")
@@ -185,10 +186,10 @@ assert positions[0][2]=="traveler" and positions[-1][2]=="staff"
 assert sum(e["gesture"]=="passport_present" for e in arm_events)==1
 print("PASS single forward passport transfer without ownership reset")
 audio=out/"audio/dialogue.wav";srt=out/"audio/subtitles.srt";video=out/"daily-english-airport-camera.mp4"
-subprocess.run(["ffmpeg","-y","-framerate","25","-i",str(frames/"frame-%06d.png"),"-i",str(audio),"-vf","subtitles='"+str(srt.resolve()).replace(':',chr(92)+':')+"'","-c:v","libx264","-preset","fast","-pix_fmt","yuv420p","-af","apad","-t",str(total/fps),"-c:a","aac","-movflags","+faststart",str(video)],check=True)
+subprocess.run(["ffmpeg","-y","-framerate",str(fps),"-i",str(frames/"frame-%06d.png"),"-i",str(audio),"-vf","subtitles='"+str(srt.resolve()).replace(':',chr(92)+':')+"'","-c:v","libx264","-preset","fast","-pix_fmt","yuv420p","-af","apad","-t",str(total/fps),"-c:a","aac","-movflags","+faststart",str(video)],check=True)
 probe=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-show_format","-of","json",str(video)]))
 v=next(x for x in probe["streams"] if x["codec_type"]=="video");aud=next(x for x in probe["streams"] if x["codec_type"]=="audio")
-assert (v["width"],v["height"],v["r_frame_rate"],v["codec_name"],aud["codec_name"])==(1920,1080,"25/1","h264","aac")
+assert (v["width"],v["height"],v["r_frame_rate"],v["codec_name"],aud["codec_name"])==(1920,1080,f"{fps}/1","h264","aac")
 assert int(v.get("nb_frames",0))==total
 assert abs(float(probe["format"]["duration"])-audio_duration)<=1/fps
 assert float(aud["duration"])>=audio_duration-1/fps
@@ -205,5 +206,5 @@ assert reach_errors and max(reach_errors)<1e-6
 assert all((review/f"frame-{i:06}.png").is_file() for i in transfer_review)
 assert boarding_frames>0 and all(b[0]<=a[0] for a,b in zip(boarding_positions,boarding_positions[1:]))
 assert boarding_errors and max(boarding_errors)<.01
-report={"boarding_contact_max_error":max(boarding_errors),"boarding_pass_visible_frames":boarding_frames,"transfer_review_frames":len(transfer_review),"max_arm_segment_error":max(reach_errors),"max_palm_step_svg_units":max_steps,"traveler_contact_frames":len(traveler_errors),"traveler_anchor_error_max":max(traveler_errors),"staff_contact_frames":len(contact_errors),"staff_anchor_error_max":max(contact_errors),"camera_pan_range":max(camera_samples)-min(camera_samples),"review_keyframes":len(review_indices),"animation_frame_counts":counts,"frames":total,"traveler_grip_frames":sum(x[2] in ("traveler","in_transfer") for x in positions),"staff_grip_frames":sum(x[2] in ("staff","in_transfer") for x in positions),"handoff_frames":sum(x[2]=="in_transfer" for x in positions),"audio_duration_seconds":audio_duration,"duration_seconds":float(probe["format"]["duration"]),"resolution":"1920x1080","fps":25,"video_codec":"h264","audio_codec":"aac","bytes":video.stat().st_size,"sha256":hashlib.sha256(video.read_bytes()).hexdigest(),"status":"passed","limitations":["Stylized finger-line grip overlays, not anatomical finger articulation or physical contact simulation. Visual review pending."]}
+report={"boarding_contact_max_error":max(boarding_errors),"boarding_pass_visible_frames":boarding_frames,"transfer_review_frames":len(transfer_review),"max_arm_segment_error":max(reach_errors),"max_palm_step_svg_units":max_steps,"traveler_contact_frames":len(traveler_errors),"traveler_anchor_error_max":max(traveler_errors),"staff_contact_frames":len(contact_errors),"staff_anchor_error_max":max(contact_errors),"camera_pan_range":max(camera_samples)-min(camera_samples),"review_keyframes":len(review_indices),"animation_frame_counts":counts,"frames":total,"traveler_grip_frames":sum(x[2] in ("traveler","in_transfer") for x in positions),"staff_grip_frames":sum(x[2] in ("staff","in_transfer") for x in positions),"handoff_frames":sum(x[2]=="in_transfer" for x in positions),"audio_duration_seconds":audio_duration,"duration_seconds":float(probe["format"]["duration"]),"resolution":"1920x1080","fps":fps,"video_codec":"h264","audio_codec":"aac","bytes":video.stat().st_size,"sha256":hashlib.sha256(video.read_bytes()).hexdigest(),"status":"passed","limitations":["Stylized finger-line grip overlays, not anatomical finger articulation or physical contact simulation. Visual review pending."]}
 (out/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2));print(json.dumps(report,ensure_ascii=False))
