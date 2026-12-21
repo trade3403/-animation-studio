@@ -424,3 +424,8 @@ Start Daily English course data foundation. Do not build IELTS-only flows.
 ## V28 shared humanoid inspection checkpoint
 - Commit a7de15ff7e05491fc4d41adc923a091dca970172; CI 50830876742 job 156877462777 success; inventory artifact 17450677952. Victoria passes required humanoid roles and embedded rights checks; eight VRM paths discovered. Male identity and rights not yet verified.
 - Next inspect pinned ren, fumiriya and shibu candidates; no automatic production approval.
+
+
+## V28 additional humanoid checkpoint
+- Commit 0fe6f92a386b14b7aa2b5c75d986cc2f26e168ee; CI 50831121404 job 156878312486 success; artifact 17449972515. Ren, fumiriya and shibu pass required roles and embedded rights checks. Ren metadata HairSample_Male, CC0, SHA256 4af2194f90ba846f3b13c00b50b14262419062d2171d17de922bcce2f89979c7; 25 images, 3 skins. Candidate only, visual and official distribution review pending.
+- Next render Ren using shared renderer and verify motion.
