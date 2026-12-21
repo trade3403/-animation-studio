@@ -129,8 +129,32 @@ def main():
     assert len(gaze)==20 and all(0<=g["applied_degrees"]<=18.001 for g in gaze)
     (out/"gaze.json").write_text(json.dumps({"samples":gaze,"visual_eye_contact_verified":False},indent=2))
     # Animate native eyelid morphs, not eye scaling or image overlays.
+    import struct
+    def vrm_blink_bindings(path):
+        data=Path(path).read_bytes()
+        size,kind=struct.unpack_from("<II",data,12)
+        assert kind==0x4e4f534a
+        doc=json.loads(data[20:20+size])
+        groups=doc["extensions"]["VRM"]["blendShapeMaster"]["blendShapeGroups"]
+        selected=[g for g in groups if g.get("presetName","").lower()=="blink"]
+        if not selected:
+            selected=[g for g in groups if g.get("presetName","").lower() in ("blink_l","blink_r")]
+        assert selected,"VRM blink expression missing"
+        result=[]
+        for group in selected:
+            for bind in group["binds"]:
+                mesh=doc["meshes"][bind["mesh"]]
+                idx=bind["index"]
+                names=mesh.get("extras",{}).get("targetNames",[])
+                result.append((mesh.get("name",""),idx,names[idx] if idx<len(names) else "target_"+str(idx),bind.get("weight",100)/100))
+        print("VRM blink bindings:",result)
+        assert result
+        return result
     blink_report=[]
     for index,objects in enumerate((first,second)):
+        source=Path("character-candidate" if index==0 else "male-candidate")
+        manifest=json.loads((source/"manifest.json").read_text())
+        bindings=vrm_blink_bindings(source/manifest["file"])
         targets=[]
         seen=set()
         for obj in sorted(objects,key=lambda o:o.name):
@@ -141,25 +165,25 @@ def main():
                 continue
             seen.add(keys)
             print("Native morph inventory:",index,obj.name,[k.name for k in keys.key_blocks])
-            def blink_name(name):
-                n=name.lower().replace("_","").replace(".","").replace("-","")
-                return any(token in n for token in ("blink","eyeclose","eyeclosed","closeeye","まばたき","瞬き","目閉じ","閉じ目"))
-            candidates=[k for k in keys.key_blocks if k!=keys.reference_key and blink_name(k.name)]
-            bilateral=[k for k in candidates if k.name.lower().replace("_","").replace(".","").endswith("blink")]
-            if bilateral:
-                candidates=bilateral[:1]
-            else:
-                candidates=[k for k in candidates if not any(s in k.name.lower() for s in ("happy","joy","angry","sad","smile"))]
-            targets.extend((obj,k) for k in candidates)
+            for mesh_name,idx,target_name,weight in bindings:
+                # Match source mesh identity; appended Blender names may have numeric suffixes.
+                names={obj.name,obj.data.name}
+                names|={n.rsplit(".",1)[0] for n in names if n.rsplit(".",1)[-1].isdigit()}
+                if mesh_name not in names:
+                    continue
+                key=keys.key_blocks.get(target_name) or keys.key_blocks.get("target_"+str(idx))
+                if key is None or key==keys.reference_key:
+                    raise ValueError("Missing mapped blink target "+str((mesh_name,idx,target_name)))
+                targets.append((obj,key,weight))
         if not targets:
             raise ValueError("No native blink morph found for character "+str(index)+"; inspect Native morph inventory and VRM expression mapping before selecting a morph")
         centers=(34,113) if index==0 else (58,135)
-        for obj,key in targets:
+        for obj,key,weight in targets:
             for frame in range(1,151):
                 distance=min(abs(frame-center) for center in centers)
-                key.value=max(0.0,1.0-distance/3.0)
+                key.value=weight*max(0.0,1.0-distance/3.0)
                 key.keyframe_insert(data_path="value",frame=frame)
-            for frame,expected in ((1,0.0),(centers[0],1.0),(centers[0]+3,0.0)):
+            for frame,expected in ((1,0.0),(centers[0],weight),(centers[0]+3,0.0)):
                 scene.frame_set(frame)
                 assert abs(key.value-expected)<.001,(obj.name,key.name,frame,key.value)
             blink_report.append({"character":index,"mesh":obj.name,"morph":key.name,"centers":centers})
