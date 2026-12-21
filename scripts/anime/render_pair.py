@@ -7,10 +7,30 @@ def main():
     args=sys.argv[sys.argv.index("--")+1:]
     bpy.ops.wm.open_mainfile(filepath=str(Path(args[0]).resolve()))
     scene=bpy.context.scene
-    first=[o for o in scene.objects if o.type in {"MESH","ARMATURE","EMPTY"}]
+    def character_members(objects):
+        objects=set(objects)
+        rigs={o for o in objects if o.type=="ARMATURE"}
+        meshes={o for o in objects if o.type=="MESH" and not o.hide_render and any(m.type=="ARMATURE" and m.object in rigs for m in o.modifiers)}
+        keep=rigs|meshes
+        for o in list(keep):
+            parent=o.parent
+            while parent is not None and parent in objects:
+                keep.add(parent)
+                parent=parent.parent
+        assert rigs and meshes
+        return keep
+    first=character_members(scene.objects)
+    excluded=[]
+    for o in list(scene.objects):
+        if o.type=="MESH" and o not in first:
+            excluded.append(o.name)
+            o.hide_render=True
     with bpy.data.libraries.load(str(Path(args[1]).resolve()),link=False) as (src,dst):
         dst.objects=src.objects
-    second=[o for o in dst.objects if o and o.type in {"MESH","ARMATURE","EMPTY"}]
+    loaded=[o for o in dst.objects if o]
+    second=character_members(loaded)
+    excluded.extend(o.name for o in loaded if o.type=="MESH" and o not in second)
+    print("Excluded non-character meshes:",excluded)
     for o in second:
         scene.collection.objects.link(o)
     def place(objects,offset):
@@ -55,6 +75,8 @@ def main():
         scene.frame_set(frame)
         samples.append([[list(b.rotation_quaternion) for r in rigs for b in r.pose.bones] for rigs in (r1,r2)])
     assert all(any(s[i]!=samples[0][i] for s in samples[1:]) for i in (0,1))
+    assert all(o in first or o in second or o.hide_render for o in scene.objects if o.type=="MESH")
+    (out/"composition.json").write_text(json.dumps({"excluded_meshes":excluded,"visible_meshes":[o.name for o in scene.objects if o.type=="MESH" and not o.hide_render]},indent=2))
     scene.render.filepath=str(frames/"frame-")
     start=time.monotonic()
     bpy.ops.render.render(animation=True)
