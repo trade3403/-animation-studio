@@ -258,3 +258,8 @@ Daily English initial scope:
 ## SVG track: accepted PR #30
 - Merge 0db857b5d05d73d0b3fc6b2cfb244061efcd01df; CI 50735669188 job 156559288378 success; native 30fps, 609 frames, 20.30s video / 20.296054s audio, 1080p H264/AAC, 946737 bytes, SHA256 37a421754ca8c0b5706a897f8496f9de6105d6bcb441bdc2f4e2a8d1b9acad32.
 - 60fps and visual acceptance pending. Next SVG-only stage: improve dimensional lighting and character materials; preserve Blender track.
+
+
+## SVG track: accepted PR #31
+- Merge 46266b23271197ec87e4f2769492c78ff4518052; CI 50739060365 job 156569812579 success; 607 native 30fps frames, 20.233333s video / 20.203175s audio, 1080p H264/AAC, 1005280 bytes; artifact 17411661603; SHA256 22afdf54d2f8b015499d4f4ccf5457382f8005629c73b82c68889df4f45041f1.
+- Dimensional lighting scene rendered successfully; visual acceptance pending. Next SVG-only stage: background parallax with independent plane/window depth, preserving character and prop coordinates.
