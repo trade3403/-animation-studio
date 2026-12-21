@@ -97,19 +97,19 @@ for i,state in enumerate(states):
  arm.set("transform","")
  counts["arm"]+=int(abs(angle)>.01)
  owner=state["owner"]
- if owner=="traveler": x,y=825,555
+ if owner=="traveler": x,y=850,555
  elif owner=="in_transfer":
   e=next((e for e in handoffs if e["start"]<=state["time"]<=e["end"]),None)
   q=0.5 if e is None else max(0,min(1,(state["time"]-e["start"])/(e["end"]-e["start"])))
   q=max(0,min(1,(q-.2)/.6))
-  q=q*q*(3-2*q);x=825+190*q;y=555+45*q
- else: x,y=1015,600
+  q=q*q*(3-2*q);x=850+105*q;y=555+45*q
+ else: x,y=955,600
  held=owner in ("traveler","in_transfer")
  tx,ty=(x-520,y+32-320) if held else (240+20*math.sin(math.radians(angle)),290-40*math.sin(math.radians(angle)))
  if not held:
-  tx,ty=mix((495,312),(tx,ty),smoothstep((i-release)/12))
+  tx,ty=mix((435,312),(tx,ty),smoothstep((i-release)/12))
  palm_tracks["traveler"].append((tx,ty))
- te=elbow((103,211),(tx,ty),230,200,1)
+ te=elbow((103,211),(tx,ty),195,160,1)
  trav_sleeve.set("d",f"M103 211 L{te[0]:.3f} {te[1]:.3f} L{tx:.3f} {ty:.3f}")
  trav_palm.set("cx",f"{tx:.3f}");trav_palm.set("cy",f"{ty:.3f}")
  trav_grip.set("transform",f"translate({tx+520-295:.3f} {ty+320-250:.3f})")
@@ -119,9 +119,9 @@ for i,state in enumerate(states):
  contact=owner in ("in_transfer","staff")
  hx,hy=(x+48-1250,y+32-320) if contact else (-110,335)
  if not contact:
-  hx,hy=mix((-110,335),(-377,267),smoothstep((i-first_contact+12)/12))
+  hx,hy=mix((-110,335),(-352,267),smoothstep((i-first_contact+12)/12))
  palm_tracks["staff"].append((hx,hy))
- ex,ey=elbow((-95,260),(hx,hy),160,140,-1)
+ ex,ey=elbow((-95,260),(hx,hy),180,140,-1)
  staff_arm.set("d",f"M-95 260 L{ex:.3f} {ey:.3f} L{hx:.3f} {hy:.3f}")
  staff_palm.set("cx",f"{hx:.3f}");staff_palm.set("cy",f"{hy:.3f}")
  staff_grip.set("transform",f"translate({hx+1250+245:.3f} {hy+320-273:.3f})")
@@ -134,9 +134,9 @@ for i,state in enumerate(states):
  cue=next((e for e in speaker_cues if e["start"]<=t<e["end"]),None)
  target=840 if cue and cue["speaker"]=="traveler" else 1080 if cue and cue["speaker"]=="staff" else 960
  camera_x+=(target-camera_x)*0.12
- width=1680; height=945
+ width=1840; height=1035
  left=max(0,min(1920-width,camera_x-width/2))
- root.set("viewBox",f"{left:.3f} 55 {width} {height}")
+ root.set("viewBox",f"{left:.3f} 0 {width} {height}")
  camera_samples.append(left)
  png=frames/f"frame-{i:06}.png"
  cairosvg.svg2png(bytestring=ET.tostring(root),write_to=str(png),output_width=1920,output_height=1080)
@@ -161,8 +161,8 @@ assert abs(float(probe["format"]["duration"])-audio_duration)<=1/fps
 assert float(aud["duration"])>=audio_duration-1/fps
 subprocess.run(["ffmpeg","-v","error","-i",str(video),"-f","null","-"],check=True)
 assert all(v>0 for v in counts.values()), counts
-assert max(camera_samples)-min(camera_samples)>50
-assert all(0<=x<=240 for x in camera_samples)
+assert max(camera_samples)-min(camera_samples)>40
+assert all(0<=x<=80 for x in camera_samples)
 assert all(abs(b-a)<=30 for a,b in zip(camera_samples,camera_samples[1:]))
 assert contact_errors and max(contact_errors)<.01
 assert traveler_errors and max(traveler_errors)<.01
