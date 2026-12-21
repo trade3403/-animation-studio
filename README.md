@@ -237,3 +237,9 @@ Daily English initial scope:
 - Merge 7e190e0659c64475727d1a3125d64f43ddb89e3f; CI 50726327124 job 156529895174 success.
 - 505 frames, 16 review frames including 9 transfer review frames; video 20.2s / audio 20.191565s; artifact 17406343635; MP4 SHA256 348b195ecb500140ebdeac3b11af739bd104724892a81ec5f8aed27d1f2512dc.
 - Visual acceptance pending. Next: preserve original SVG facial transforms and export visual review evidence.
+
+
+## Accepted PR #26 — reach and framing
+- Merge 34bb68ddf284cb22a0e36e6927fcbe3d050f6c20; CI 50728647807 job 156537186347 success; 512 frames, 20.48s video / 20.458594s audio; artifact 17406993079; MP4 SHA256 45205994bbbed5e1b081c413c488243a93ddf17c52fb5afa8dd1306eabc889b4 verified after download.
+- Frame 110 inspected: signage visible, arms still overly long and staff elbow obscured by desk. Visual acceptance pending.
+- Next: soften elbow geometry and add boarding pass as separate prop, with explicit handoff semantics.
