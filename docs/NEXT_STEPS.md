@@ -465,3 +465,8 @@ Start Daily English course data foundation. Do not build IELTS-only flows.
 ## V28 native blink checkpoint
 - e244ab803b1a690af49c97124af646223d6b25e1: pair CI 50901070748 job 157121385384 and fixture 50901070747 success. VRM blink bindings Face.baked target_12 female and target_11 male, weight 1.0; evaluated key checks passed. CI MP4 SHA256 de24adfdc847fa4702c3cf6e88be00db9af315492732ad23e1294fc7be9dc7d7. Visual acceptance pending.
 - Next: native joy expression mapping and evaluated animation, then speech and visemes.
+
+
+## V28 native joy checkpoint
+- 4f0c76824b7ad3aad691bf594518122158f33376: pair CI 50906435583 job 157139735029 and fixture 50906435567 success. Joy bindings female target_2 and male target_4; blink targets retained. CI MP4 SHA256 4ffa80217984eea850edfddc1a943f8b2695c87ed152541a45e53ca9d3f7c4ca. Visual acceptance pending.
+- Next: offline two-voice speech timeline and audio mux validation, followed by native visemes.
