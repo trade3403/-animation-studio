@@ -365,3 +365,8 @@ Daily English initial scope:
 ## V28 native joy checkpoint
 - 4f0c76824b7ad3aad691bf594518122158f33376: pair CI 50906435583 job 157139735029 and fixture 50906435567 success. Joy bindings female target_2 and male target_4; blink targets retained. CI MP4 SHA256 4ffa80217984eea850edfddc1a943f8b2695c87ed152541a45e53ca9d3f7c4ca. Visual acceptance pending.
 - Next: offline two-voice speech timeline and audio mux validation, followed by native visemes.
+
+
+## V28 offline speech checkpoint
+- 31a077f2a28beeb323ef812a78bc126a77bca4bf: speech CI 50921828489 job 157192202510 success; artifact 17490975353. Piper 1.3.0, Amy and Lessac, 22050 Hz mono PCM, five-second nonoverlapping dialogue timeline verified by CI. Listening quality, voice revision pinning and license review pending.
+- Next: mux verified pair video and speech artifacts with bilingual subtitle timeline; no phoneme alignment claimed.
