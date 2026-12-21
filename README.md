@@ -180,3 +180,10 @@ Daily English initial scope:
 - Artifact: daily-english-airport-passport-video, ID 17393552761.
 - Limitation: stylized single-prop interpolation and simplified grip marks; no physically simulated fingers. Visual review pending.
 - Next: improve hand contact and finger pose visuals around the single passport prop, then review rendered frames for clipping and hand alignment.
+
+
+## Accepted PR #17 — finger grip preview
+- Merge: e3c9bf9da2614f79ad433f80617074dc543b85aa; CI 50700968058, job 156449507566 passed.
+- 508 frames, 117 traveler grip frames, 404 staff grip frames, 13 transfer frames; 1080p25 H264/AAC; video 20.32s, source audio 20.307664s; 527616 bytes; artifact 17396551146.
+- Audio truncation regression corrected. Stylized grip overlays only; visual review pending.
+- Next: integrate mouth, blink, nod, arm and prop animation in one renderer, with full audio coverage and regression checks.
