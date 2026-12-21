@@ -95,6 +95,39 @@ def main():
                     pb.rotation_quaternion=base @ Quaternion(axis,angle)
                     pb.keyframe_insert(data_path="rotation_quaternion",frame=frame)
     (out/"conversation.json").write_text(json.dumps({"body_yaw_degrees":[-28,28],"speaker_windows":[[1,75],[76,150]],"audio":False,"eye_contact_verified":False},indent=2))
+    # Track the other character's head using the calibrated model-forward +Y axis.
+    def find_bone(rigs,name):
+        for rig in rigs:
+            if name in rig.pose.bones:
+                return rig,rig.pose.bones[name]
+        raise ValueError("Missing required gaze bone: "+name)
+    gaze=[]
+    for frame in range(1,151):
+        scene.frame_set(frame)
+        bpy.context.view_layer.update()
+        for index,rigs in enumerate((r1,r2)):
+            other=(r2,r1)[index]
+            target_rig,target_head=find_bone(other,"J_Bip_C_Head")
+            target=target_rig.matrix_world @ target_head.head
+            for name in ("J_Adj_L_FaceEye","J_Adj_R_FaceEye"):
+                rig,pb=find_bone(rigs,name)
+                pb.rotation_mode="QUATERNION"
+                pb.rotation_quaternion=Quaternion()
+                bpy.context.view_layer.update()
+                basis=(rig.matrix_world @ pb.matrix).to_quaternion()
+                head_rig,head=find_bone(rigs,"J_Bip_C_Head")
+                rest_forward=head_rig.matrix_world.to_quaternion() @ Vector((0,1,0))
+                # Model forward is an approximation; record rather than claim visual eye contact.
+                direction=(target-rig.matrix_world @ pb.head).normalized()
+                delta=rest_forward.rotation_difference(direction)
+                angle=min(delta.angle,math.radians(18))
+                correction=Quaternion(delta.axis,angle)
+                pb.rotation_quaternion=basis.inverted() @ correction @ basis
+                pb.keyframe_insert(data_path="rotation_quaternion",frame=frame)
+                if frame in (1,38,75,112,150):
+                    gaze.append({"frame":frame,"character":index,"bone":name,"requested_degrees":math.degrees(delta.angle),"applied_degrees":math.degrees(angle)})
+    assert len(gaze)==20 and all(0<=g["applied_degrees"]<=18.001 for g in gaze)
+    (out/"gaze.json").write_text(json.dumps({"samples":gaze,"visual_eye_contact_verified":False},indent=2))
     samples=[]
     for frame in (1,38,75,112,150):
         scene.frame_set(frame)
