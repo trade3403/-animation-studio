@@ -414,3 +414,8 @@ Start Daily English course data foundation. Do not build IELTS-only flows.
 - Commit 2321fdd91f2c3e07eccd41179eba878d24029254; CI 50810874740 job 156808367796 and fixture CI 50810874633 success.
 - Logs confirm 16 emission nodes converted, 90-frame 720p30 MP4 verified by CI; artifact 17440964514, MP4 SHA256 ad6a1b6e0b29ce8483ac11add2e25e664460e7370fc668ec99c5ce2c9b2d7aeb. Independent visual review pending; visual gate false.
 - Next: alpha-aware silhouette outline and facial shading refinement.
+
+
+## V28 outline checkpoint
+- Commit 96124d87345d9ac2948f5ee413aaba3b1ab54beb; CI 50825418567 job 156858601094 and regression 50825419085 job 156858603909 success. Artifact 17449405640; MP4 SHA256 567c011565ae0d9853aebc6dbadee92afffa34339f8e046198fd3fc50f2eeb3f (CI evidence; independent visual review pending).
+- Next: adult male candidate provenance, shared humanoid rig contract, then two-character native animation. Visual gate remains false.
