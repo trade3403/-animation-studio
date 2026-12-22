@@ -16,6 +16,7 @@ on:
       - 'scenes/airport-checkin/**'
       - 'scripts/verify_checkin_baseline.py'
       - 'scripts/verify_character_assets.py'
+      - 'scripts/render_composed_checkin.py'
       - 'assets/characters/**'
       - '.github/workflows/daily-english-camera.yml'
   push:
@@ -34,6 +35,7 @@ on:
       - 'scenes/airport-checkin/**'
       - 'scripts/verify_checkin_baseline.py'
       - 'scripts/verify_character_assets.py'
+      - 'scripts/render_composed_checkin.py'
       - 'assets/characters/**'
       - '.github/workflows/daily-english-camera.yml'
 permissions:
@@ -72,5 +74,17 @@ jobs:
             artifacts-camera/*.json
             artifacts-camera/audio/subtitles.srt
             artifacts-camera/review/*.png
+          if-no-files-found: error
+          retention-days: 7
+      - name: Render composed check-in video
+        run: python scripts/render_composed_checkin.py --locale zh-CN --character-version v1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daily-english-airport-composed-v1
+          path: |
+            artifacts-camera-composed/*.mp4
+            artifacts-camera-composed/*.json
+            artifacts-camera-composed/audio/subtitles.srt
+            artifacts-camera-composed/review/*.png
           if-no-files-found: error
           retention-days: 7
