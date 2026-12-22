@@ -434,3 +434,10 @@ Start Daily English course data foundation. Do not build IELTS-only flows.
 ## SVG track: accepted PR #44 (S44c)
 - Merge 527a973256afef4f96a517513982e94362d61f2d; CI 50965750919 job 157338848997 success; nine locked inputs and exact character reconstruction passed; composed 615 frames, 20.5s, 1080p30, SHA256 de2934b4bb43f432c12b8762a9aeb3521049b1c068ba4fdc1add0472af18ecc2.
 - Shared facial and breathing runtime integrated; next S45 versioned scene configuration and isolated output. Airport arm/prop timeline remains specialized. Visual acceptance pending.
+
+
+
+## SVG track: accepted PR #45 (S45)
+- Merge 8ad363e03e17ca3ae463d5e8c76d773e1adcbc1d; CI run 50967073148, job 157343184734: success. Three scene configuration tests, shared runtime tests, nine locked inputs, exact character reconstruction and both full video renders passed.
+- Composed check-in: 621 frames, 20.7 seconds, 1920x1080 at 30 fps; SHA256 7029a1c245a6e61bcaaaba5c8a6efefb615d555f4257b2965c5062b923139819. Artifact 17508968953. Visual review remains pending.
+- Next S46: independent airport boarding gate scene and action adapter using v1 characters and shared speech/motion runtime. Keep check-in and Blender tracks isolated.

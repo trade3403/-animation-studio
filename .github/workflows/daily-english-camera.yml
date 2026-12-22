@@ -14,6 +14,10 @@ on:
       - 'assets/scenes/airport-v6.svg'
       - 'assets/scenes/airport-svg-*.svg'
       - 'scenes/airport-checkin/**'
+      - 'scenes/airport-boarding/**'
+      - 'scripts/render_airport_boarding.py'
+      - 'scripts/boarding_motion.py'
+      - 'scripts/test_boarding.py'
       - 'scripts/verify_checkin_baseline.py'
       - 'scripts/verify_character_assets.py'
       - 'scripts/render_composed_checkin.py'
@@ -39,6 +43,10 @@ on:
       - 'assets/scenes/airport-v6.svg'
       - 'assets/scenes/airport-svg-*.svg'
       - 'scenes/airport-checkin/**'
+      - 'scenes/airport-boarding/**'
+      - 'scripts/render_airport_boarding.py'
+      - 'scripts/boarding_motion.py'
+      - 'scripts/test_boarding.py'
       - 'scripts/verify_checkin_baseline.py'
       - 'scripts/verify_character_assets.py'
       - 'scripts/render_composed_checkin.py'
@@ -76,6 +84,8 @@ jobs:
           done
       - name: Test scene configuration
         run: python scripts/test_scene_config.py
+      - name: Test boarding action and scene adapter
+        run: python scripts/test_boarding.py
       - name: Test shared speech runtime
         run: python scripts/test_speech_runtime.py
       - name: Test shared character motion
@@ -104,5 +114,18 @@ jobs:
             artifacts-camera-composed/*.json
             artifacts-camera-composed/audio/subtitles.srt
             artifacts-camera-composed/review/*.png
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Render airport boarding video
+        run: python scripts/render_airport_boarding.py --scene airport-boarding --scene-version v1 --locale zh-CN
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daily-english-airport-boarding-v1
+          path: |
+            artifacts-airport-boarding/*.mp4
+            artifacts-airport-boarding/*.json
+            artifacts-airport-boarding/audio/subtitles.srt
+            artifacts-airport-boarding/review/*.png
           if-no-files-found: error
           retention-days: 7

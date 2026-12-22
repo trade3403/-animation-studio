@@ -1,0 +1,130 @@
+{
+  "schema_version": "1.0",
+  "id": "airport-boarding-a1-001",
+  "track": "daily-english",
+  "level": "A1",
+  "title": "At the Boarding Gate",
+  "scenario": "A traveler confirms the gate, scans a boarding pass and asks for directions.",
+  "dialogue": [
+    {
+      "id": "d1",
+      "speaker": "traveler",
+      "text": "Is this gate twelve?",
+      "translation_key": "d1"
+    },
+    {
+      "id": "d2",
+      "speaker": "staff",
+      "text": "Yes. May I see your boarding pass, please?",
+      "translation_key": "d2"
+    },
+    {
+      "id": "d3",
+      "speaker": "traveler",
+      "text": "Of course. Here you are.",
+      "translation_key": "d3"
+    },
+    {
+      "id": "d4",
+      "speaker": "staff",
+      "text": "Please scan it here.",
+      "translation_key": "d4"
+    },
+    {
+      "id": "d5",
+      "speaker": "staff",
+      "text": "Thank you. Your seat is twelve A.",
+      "translation_key": "d5"
+    },
+    {
+      "id": "d6",
+      "speaker": "traveler",
+      "text": "Which way should I go?",
+      "translation_key": "d6"
+    },
+    {
+      "id": "d7",
+      "speaker": "staff",
+      "text": "Please go through this door. Enjoy your flight!",
+      "translation_key": "d7"
+    },
+    {
+      "id": "d8",
+      "speaker": "traveler",
+      "text": "Thank you!",
+      "translation_key": "d8"
+    }
+  ],
+  "vocabulary": [
+    {
+      "term": "gate",
+      "part_of_speech": "noun",
+      "meaning_key": "gate",
+      "example": "Is this the right gate?"
+    },
+    {
+      "term": "boarding pass",
+      "part_of_speech": "noun phrase",
+      "meaning_key": "boarding_pass",
+      "example": "Please show your boarding pass."
+    },
+    {
+      "term": "scan",
+      "part_of_speech": "verb",
+      "meaning_key": "scan",
+      "example": "Scan it here."
+    },
+    {
+      "term": "seat",
+      "part_of_speech": "noun",
+      "meaning_key": "seat",
+      "example": "My seat is twelve A."
+    },
+    {
+      "term": "door",
+      "part_of_speech": "noun",
+      "meaning_key": "door",
+      "example": "Go through this door."
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Where should the traveler scan the boarding pass?",
+      "options": [
+        "At the gate scanner",
+        "At the baggage belt",
+        "In the car park"
+      ],
+      "answer": 0
+    },
+    {
+      "question": "Which seat does the traveler have?",
+      "options": [
+        "Twelve B",
+        "Twelve A",
+        "Twenty A"
+      ],
+      "answer": 1
+    }
+  ],
+  "locales": {
+    "zh-CN": {
+      "name": "简体中文",
+      "translations": {
+        "d1": "这是十二号登机口吗？",
+        "d2": "是的，请出示您的登机牌。",
+        "d3": "当然，给您看。",
+        "d4": "请在这里扫描。",
+        "d5": "谢谢，您的座位是十二排 A 座。",
+        "d6": "我应该往哪边走？",
+        "d7": "请从这扇门进去。祝您旅途愉快！",
+        "d8": "谢谢！",
+        "gate": "登机口",
+        "boarding_pass": "登机牌",
+        "scan": "扫描",
+        "seat": "座位",
+        "door": "门"
+      }
+    }
+  }
+}

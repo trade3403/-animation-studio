@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080">
+<defs>
+ <linearGradient id="gate-sky" x2="0" y2="1"><stop stop-color="#b7d8e6"/><stop offset="1" stop-color="#eef3e9"/></linearGradient>
+ <linearGradient id="gate-floor" x2="0" y2="1"><stop stop-color="#e7e5db"/><stop offset="1" stop-color="#9cafb4"/></linearGradient>
+ <linearGradient id="gate-podium" x2="1" y2="1"><stop stop-color="#4e7d8e"/><stop offset="1" stop-color="#193d51"/></linearGradient>
+</defs>
+<rect width="1920" height="1080" fill="#e7eeec"/>
+<g id="gate-far"><rect x="90" y="100" width="1740" height="550" rx="22" fill="url(#gate-sky)"/>
+ <path d="M100 550H1820V650H100Z" fill="#b5c7cb"/>
+ <g id="gate-aircraft" fill="#fafaf4" stroke="#9cb4bf" stroke-width="3"><path d="M170 430L620 420Q705 410 730 438L625 460H220Z"/><path d="M360 425L470 340H510L465 430M235 432L200 360H235L305 430"/></g>
+ <path d="M270 110V640M680 110V640M1090 110V640M1500 110V640M95 325H1820" stroke="#8ca7b1" stroke-width="16"/>
+</g>
+<path d="M0 650H1920V1080H0Z" fill="url(#gate-floor)"/>
+<path d="M960 650L100 1080M960 650L1800 1080M0 800H1920M0 960H1920" stroke="#f6f5ec" stroke-width="3" opacity=".6"/>
+<g id="gate-door"><rect x="1530" y="260" width="300" height="535" rx="12" fill="#537889"/><rect x="1550" y="280" width="260" height="490" fill="#c2d7d9"/><path d="M1680 290V755M1555 525H1805" stroke="#7d9eab" stroke-width="10"/><path d="M1570 310L1740 310 1570 650Z" fill="#eaf6f1" opacity=".4"/><rect x="1645" y="530" width="12" height="65" rx="6" fill="#436575"/></g>
+<rect x="1100" y="90" width="720" height="128" rx="12" fill="#234557"/>
+<text x="1140" y="146" fill="#f7dfaa" font-family="DejaVu Sans" font-size="35">GATE 12 · BOARDING</text>
+<text x="1140" y="192" fill="#eef9f6" font-family="DejaVu Sans" font-size="25">Flight AS128 → London</text>
+<g fill="#527181"><path d="M100 720H350V770H100Z"/><path d="M120 765V840M320 765V840" stroke="#315064" stroke-width="15"/></g>
+<g id="traveler"/><g id="staff"/>
+<!-- Podium conceals the original staff waist, preserving the reusable silhouette. -->
+<g id="gate-counter"><ellipse cx="1280" cy="875" rx="250" ry="25" fill="#6f8a90" opacity=".3"/><path d="M1065 700H1450V865H1065Z" fill="url(#gate-podium)"/><path d="M1450 700L1490 680V835L1450 865Z" fill="#19394d"/><path d="M1045 680H1490L1450 710H1045Z" fill="#97b3bc"/><text x="1160" y="795" font-size="42" fill="#eaf7f5" font-family="DejaVu Sans">12</text></g>
+<g id="gate-scanner"><path d="M945 615L960 570H1000L1015 615Z" fill="#284b60"/><rect x="957" y="562" width="36" height="36" rx="5" fill="#152f42" stroke="#9abdc3" stroke-width="3"/><circle id="scanner-light" cx="975" cy="580" r="7" fill="#e8bd63"/></g>
+<path d="M1470 945H1770L1735 925M1770 945L1735 965" fill="none" stroke="#d7ebde" stroke-width="9"/>
+</svg>
