@@ -34,6 +34,8 @@ on:
       - 'scripts/scene_config.py'
       - 'scripts/render_scene_batch.py'
       - 'scripts/test_scene_batch.py'
+      - 'scripts/verify_production.py'
+      - 'scripts/test_production.py'
       - 'scripts/test_scene_config.py'
       - 'scripts/speech_runtime.py'
       - 'scripts/character_motion.py'
@@ -75,6 +77,8 @@ on:
       - 'scripts/scene_config.py'
       - 'scripts/render_scene_batch.py'
       - 'scripts/test_scene_batch.py'
+      - 'scripts/verify_production.py'
+      - 'scripts/test_production.py'
       - 'scripts/test_scene_config.py'
       - 'scripts/speech_runtime.py'
       - 'scripts/character_motion.py'
@@ -134,8 +138,17 @@ jobs:
           retention-days: 7
       - name: Test batch failure isolation
         run: python scripts/test_scene_batch.py
+      - name: Test production rejection cases
+        run: python scripts/test_production.py
       - name: Render all registered scenes through batch entrypoint
         run: python scripts/render_scene_batch.py
+      - name: Independently verify four production outputs
+        run: python scripts/verify_production.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: production-verification
+          path: production-verification.json
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: scene-batch-report
