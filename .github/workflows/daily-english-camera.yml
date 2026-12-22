@@ -22,6 +22,8 @@ on:
       - 'scripts/verify_character_assets.py'
       - 'scripts/render_composed_checkin.py'
       - 'scripts/scene_config.py'
+      - 'scripts/render_scene_batch.py'
+      - 'scripts/test_scene_batch.py'
       - 'scripts/test_scene_config.py'
       - 'scripts/speech_runtime.py'
       - 'scripts/character_motion.py'
@@ -51,6 +53,8 @@ on:
       - 'scripts/verify_character_assets.py'
       - 'scripts/render_composed_checkin.py'
       - 'scripts/scene_config.py'
+      - 'scripts/render_scene_batch.py'
+      - 'scripts/test_scene_batch.py'
       - 'scripts/test_scene_config.py'
       - 'scripts/speech_runtime.py'
       - 'scripts/character_motion.py'
@@ -104,8 +108,15 @@ jobs:
             artifacts-camera/review/*.png
           if-no-files-found: error
           retention-days: 7
-      - name: Render composed check-in video
-        run: python scripts/render_composed_checkin.py --scene airport-checkin --scene-version v1 --locale zh-CN
+      - name: Test batch failure isolation
+        run: python scripts/test_scene_batch.py
+      - name: Render both scenes through batch entrypoint
+        run: python scripts/render_scene_batch.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scene-batch-report
+          path: scene-batch-report.json
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: daily-english-airport-composed-v1
@@ -117,8 +128,6 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-      - name: Render airport boarding video
-        run: python scripts/render_airport_boarding.py --scene airport-boarding --scene-version v1 --locale zh-CN
       - uses: actions/upload-artifact@v4
         with:
           name: daily-english-airport-boarding-v1
