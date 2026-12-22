@@ -398,3 +398,8 @@ Start Daily English course data foundation. Do not build IELTS-only flows.
 ## SVG track: accepted PR #37 (S37a)
 - Merge 30fe648460a56ba47d9bc1ab81a05f4b037ff882; CI 50848099259 job 156937576610 success; 610 frames, 20.333333s video / 20.307664s audio, 1080p30, 1264152 bytes; SHA256 7b3378ed215277a4113f3ea0c2eb2ed41bf6a53bc3f634b680d188c80c793f6d.
 - Mouth pose counts across both characters: closed 842, small 79, wide 165, round 134. RMS approximation, not phoneme alignment; visual acceptance pending. Next S37b: phoneme-informed viseme timing with explicit approximation limits.
+
+
+## SVG track: accepted PR #38 (S37b)
+- Merge d6121070e51bec37dce57528a605036e3eb87f63; CI 50864348228 job 156994262870 success; 617 frames, 20.566984s video / 20.563084s audio, 1080p30, 1274405 bytes; SHA256 7d5c449875da44a0508ae8500f494cf8201d766dfcf9879c91b876a4226c9899.
+- Five mouth poses rendered; eSpeak IPA uniform cue allocation with RMS gating, not forced alignment. Next S37c: improve timing and expression; visual acceptance pending.
