@@ -20,6 +20,6 @@
 <g id="traveler"/><g id="staff"/>
 <!-- Podium conceals the original staff waist, preserving the reusable silhouette. -->
 <g id="gate-counter"><ellipse cx="1280" cy="875" rx="250" ry="25" fill="#6f8a90" opacity=".3"/><path d="M1065 700H1450V865H1065Z" fill="url(#gate-podium)"/><path d="M1450 700L1490 680V835L1450 865Z" fill="#19394d"/><path d="M1045 680H1490L1450 710H1045Z" fill="#97b3bc"/><text x="1160" y="795" font-size="42" fill="#eaf7f5" font-family="DejaVu Sans">12</text></g>
-<g id="gate-scanner"><path d="M945 615L960 570H1000L1015 615Z" fill="#284b60"/><rect x="957" y="562" width="36" height="36" rx="5" fill="#152f42" stroke="#9abdc3" stroke-width="3"/><circle id="scanner-light" cx="975" cy="580" r="7" fill="#e8bd63"/></g>
+<g id="gate-scanner" transform="translate(-50 0)"><path d="M945 615L960 570H1000L1015 615Z" fill="#284b60"/><rect x="957" y="562" width="36" height="36" rx="5" fill="#152f42" stroke="#9abdc3" stroke-width="3"/><circle id="scanner-light" cx="975" cy="580" r="7" fill="#e8bd63"/></g>
 <path d="M1470 945H1770L1735 925M1770 945L1735 965" fill="none" stroke="#d7ebde" stroke-width="9"/>
 </svg>

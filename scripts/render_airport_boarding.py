@@ -53,7 +53,7 @@ def apply_action(state, offsets, sleeve, palm, staff_arm, staff_palm, card, grip
     x, y = state['palm']
     shoulder = (103, 211+offsets['traveler'])
     target = (x-520, y-320)
-    joint = elbow(shoulder, target, 195, 160, 1)
+    joint = elbow(shoulder, target, 135, 120, 1)
     sleeve.set('d', f'M{shoulder[0]} {shoulder[1]}L{joint[0]} {joint[1]}L{target[0]} {target[1]}')
     palm.set('cx', str(target[0])); palm.set('cy', str(target[1]))
     shoulder_s = (95, 245+offsets['staff'])

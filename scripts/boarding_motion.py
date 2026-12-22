@@ -1,9 +1,9 @@
 """Boarding-only action adapter; one traveler-owned pass, no passport timeline."""
 import math
 
-REST = (795.0, 565.0)
-SCAN = (900.0, 560.0)
-SCANNER = (975.0, 580.0)
+REST = (760.0, 565.0)
+SCAN = (850.0, 560.0)
+SCANNER = (925.0, 580.0)
 
 
 def smooth(q):

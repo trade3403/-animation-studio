@@ -42,6 +42,11 @@ class BoardingTest(unittest.TestCase):
         ids=[n.get('id') for n in root.iter() if n.get('id')]
         self.assertEqual(len(ids),len(set(ids)))
         self.assertEqual(ids.count('boarding-pass-prop'),1)
+        # Verify the scan anchor against the actual SVG scanner placement.
+        light=nodes['scanner-light']
+        scanner=nodes['gate-scanner']
+        dx=float(scanner.get('transform').removeprefix('translate(').split()[0])
+        self.assertEqual((float(light.get('cx'))+dx,float(light.get('cy'))),SCANNER)
         pngs=[]
         import cairosvg
         for t in (0,self.times[1]+.2,self.times[4]+1):
@@ -57,6 +62,8 @@ class BoardingTest(unittest.TestCase):
         for field in ('background','lesson','output','action_profile'):
             self.assertNotEqual(checkin[field],boarding[field])
         lesson=json.loads((ROOT/boarding['lesson']).read_text())
+        manifest=json.loads((ROOT/'lessons/daily-english/manifest.json').read_text())
+        self.assertIn(lesson['id'], {item['id'] for item in manifest['lessons']})
         self.assertEqual(len(lesson['dialogue']),8)
         translations=lesson['locales']['zh-CN']['translations']
         self.assertTrue(all(d['id'] in translations for d in lesson['dialogue']))
