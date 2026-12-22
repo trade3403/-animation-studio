@@ -217,6 +217,28 @@ def main():
     assert {r["character"] for r in emotion_report}=={0,1}
     (out/"emotion.json").write_text(json.dumps({"targets":emotion_report,"visual_acceptance":False},indent=2))
     # Calibration sequence only: verify each native vowel morph independently.
+    import wave,array
+    speech_dir=Path("speech")
+    speech_driven=(speech_dir/"speech.json").exists()
+    envelopes={}
+    if speech_driven:
+        timeline=json.loads((speech_dir/"speech.json").read_text())["lines"]
+        for index,line in enumerate(timeline):
+            with wave.open(str(speech_dir/(line["role"]+".wav"))) as w:
+                assert w.getsampwidth()==2 and w.getnchannels()==1
+                rate=w.getframerate()
+                pcm=array.array("h",w.readframes(w.getnframes()))
+            values=[]
+            for frame in range(1,151):
+                t=(frame-1)/30
+                lo=max(0,round((t-line["start"])*rate))
+                hi=min(len(pcm),round((t+1/30-line["start"])*rate))
+                segment=pcm[lo:hi] if hi>lo and t>=line["start"] and t<line["end"] else []
+                rms=math.sqrt(sum(s*s for s in segment)/len(segment)) if segment else 0
+                values.append(min(.85,max(0,(rms-180)/3500)))
+            assert max(values)>.1
+            envelopes[index]=values
+        assert all(not(a>0 and b>0) for a,b in zip(envelopes[0],envelopes[1]))
     visemes=[]
     for index,objects in enumerate((first,second)):
         source=Path("character-candidate" if index==0 else "male-candidate")
@@ -245,6 +267,8 @@ def main():
             expected={}
             for frame in range(1,151):
                 value=max([0.0]+[.65*weight*max(0,1-abs(frame-(8+15*n+75*index))/6) for n,vowel in enumerate(("a","i","u","e","o")) for weight in [weights.get(vowel,0)]])
+                if speech_driven:
+                    value=envelopes[index][frame-1]*weights.get("a",0)
                 key.value=value
                 key.keyframe_insert(data_path="value",frame=frame)
                 expected[frame]=value
@@ -252,7 +276,7 @@ def main():
                 scene.frame_set(frame)
                 assert abs(key.value-expected[frame])<.001
     assert {(v["character"],v["vowel"]) for v in visemes}=={(i,v) for i in (0,1) for v in ("a","i","u","e","o")}
-    (out/"visemes.json").write_text(json.dumps({"targets":visemes,"mode":"vowel calibration only","phoneme_alignment":False,"visual_acceptance":False},indent=2))
+    (out/"visemes.json").write_text(json.dumps({"targets":visemes,"mode":"PCM amplitude baseline" if speech_driven else "vowel calibration only","phoneme_alignment":False,"visual_acceptance":False},indent=2))
     samples=[]
     for frame in (1,38,75,112,150):
         scene.frame_set(frame)
