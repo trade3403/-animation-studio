@@ -324,8 +324,36 @@ def main():
         panel("window_mullion",(x,-2.32,height*1.05),(.055,.05,height*.85),(.16,.23,.32))
     panel("counter_back",(0,-.95,height*.36),(2.7,.55,height*.72),(.15,.25,.36))
     panel("counter_top",(0,-.95,height*.74),(2.8,.64,.07),(.65,.72,.76))
+    # Equipment remains behind the actors; all pieces are reusable scene geometry.
+    panel("monitor_base",(-.48,-.95,height*.77),(.28,.22,.035),(.12,.16,.21))
+    panel("monitor_stand",(-.48,-.95,height*.84),(.055,.055,height*.13),(.12,.16,.21))
+    panel("monitor_body",(-.48,-.95,height*.99),(.46,.09,.29),(.09,.13,.19))
+    panel("monitor_screen",(-.48,-.897,height*.99),(.40,.012,.23),(.25,.48,.60))
+    panel("keyboard",(-.48,-.70,height*.77),(.34,.13,.025),(.12,.17,.22))
+    panel("flight_board",(0,-2.24,height*1.39),(2.3,.09,.34),(.06,.12,.21))
+    def sign(name,body,location,size):
+        bpy.ops.object.text_add(location=location,rotation=(math.pi/2,0,math.pi))
+        obj=bpy.context.object
+        obj.name="Airport_"+name
+        obj.data.body=body
+        obj.data.align_x="CENTER"
+        obj.data.align_y="CENTER"
+        obj.data.size=size
+        mat=bpy.data.materials.new(obj.name)
+        mat.use_nodes=True
+        nodes=mat.node_tree.nodes
+        nodes.clear()
+        em=nodes.new("ShaderNodeEmission")
+        em.inputs["Color"].default_value=(.9,.95,1,1)
+        output=nodes.new("ShaderNodeOutputMaterial")
+        mat.node_tree.links.new(em.outputs[0],output.inputs["Surface"])
+        obj.data.materials.append(mat)
+        environment.append(obj.name)
+    sign("checkin_label","CHECK-IN  01",(0,-2.18,height*1.43),.14)
+    sign("departure_label","DEPARTURES",(0,-2.18,height*1.33),.075)
     (out/"environment.json").write_text(json.dumps({"scene":"airport_checkin_blockout","objects":environment,"visual_acceptance":False},indent=2))
-    assert len(environment)==9
+    assert len(environment)==17
+    assert len(set(environment))==17
     scene.render.filepath=str(frames/"frame-")
     start=time.monotonic()
     bpy.ops.render.render(animation=True)
