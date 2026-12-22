@@ -5,6 +5,7 @@ on:
     paths: ['scripts/anime/render_pair.py','scripts/anime/render_character.py','.github/workflows/anime-pair.yml']
 permissions:
   contents: read
+  actions: read
 jobs:
   pair:
     runs-on: ubuntu-24.04
@@ -61,6 +62,12 @@ jobs:
           p.with_name('manifest.json').write_text(json.dumps(spec))
           p.with_name('provenance.json').write_text(json.dumps(r,ensure_ascii=False))
           PY
+      - uses: actions/download-artifact@v4
+        with:
+          name: v28-offline-dialogue
+          run-id: 50921828489
+          github-token: ${{ github.token }}
+          path: speech
       - name: Prepare both animated rigs
         run: |
           blender -b --python-exit-code 1 --python scripts/anime/render_character.py -- character-candidate/manifest.json --motion-preview --save-rig /tmp/female.blend
@@ -68,7 +75,7 @@ jobs:
       - run: blender -b --python-exit-code 1 --python scripts/anime/render_pair.py -- /tmp/female.blend /tmp/male.blend
       - name: Verify native pair video
         run: |
-          ffmpeg -v error -framerate 30 -i artifacts-pair/frames/frame-%04d.png -c:v libx264 -pix_fmt yuv420p -movflags +faststart artifacts-pair/pair.mp4
+          ffmpeg -v error -framerate 30 -i artifacts-pair/frames/frame-%04d.png -i speech/dialogue.wav -map 0:v:0 -map 1:a:0 -c:a aac -c:v libx264 -pix_fmt yuv420p -movflags +faststart artifacts-pair/pair.mp4
           ffprobe -v error -count_frames -select_streams v:0 -show_streams -of json artifacts-pair/pair.mp4 > artifacts-pair/video-probe.json
           python - <<'PY'
           import json,pathlib,hashlib
@@ -78,6 +85,17 @@ jobs:
           r=json.loads((p/'pair.json').read_text())
           assert r['characters']==2 and min(r['bones'])>=20
           print('MP4 SHA256:',hashlib.sha256((p/'pair.mp4').read_bytes()).hexdigest())
+          PY
+          python - <<'PY'
+          import json
+          r=json.load(open('artifacts-pair/visemes.json'))
+          assert r['mode']=='PCM amplitude baseline'
+          PY
+          ffprobe -v error -select_streams a:0 -show_entries stream=codec_name,sample_rate -of json artifacts-pair/pair.mp4 > artifacts-pair/audio-probe.json
+          python - <<'PY'
+          import json
+          a=json.load(open('artifacts-pair/audio-probe.json'))['streams'][0]
+          assert a['codec_name']=='aac' and a['sample_rate']=='22050'
           PY
           rm -r artifacts-pair/frames
       - uses: actions/upload-artifact@v4
