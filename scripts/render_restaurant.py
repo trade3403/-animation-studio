@@ -1,0 +1,147 @@
+"""S46 boarding video: shared v1 characters/speech, boarding-specific props."""
+import argparse
+from collections import Counter
+import hashlib
+import json
+import math
+from pathlib import Path
+import subprocess
+import sys
+import wave
+import xml.etree.ElementTree as ET
+
+from boarding_motion import elbow, mix, smooth
+from character_motion import animate_characters
+from scene_config import ROOT, load_scene
+from speech_runtime import build_viseme_timing
+from verify_character_assets import compose, NS
+
+
+def add(parent, tag, **attrs):
+    return ET.SubElement(parent, NS+tag, {k.replace('_', '-'): str(v) for k, v in attrs.items()})
+
+
+def build_scene(cfg):
+    assets={r:ET.parse(ROOT/f'assets/characters/v1/{r}.svg').getroot() for r in ('traveler','staff')}
+    root=compose(ET.parse(ROOT/cfg['background']).getroot(),assets)
+    nodes={n.get('id'):n for n in root.iter() if n.get('id')}
+    arm=nodes['traveler-arm']
+    for child in list(arm): arm.remove(child)
+    sleeve=add(arm,'path',fill='none',stroke='url(#coat)',stroke_width=38,stroke_linecap='round',stroke_linejoin='round')
+    palm=add(arm,'circle',r=17,fill='url(#skin)')
+    staff_arm=add(nodes['staff'],'path',fill='none',stroke='url(#uniform)',stroke_width=30,stroke_linecap='round',stroke_linejoin='round')
+    staff_palm=add(nodes['staff'],'circle',r=14,fill='url(#skin)')
+    return root,nodes,sleeve,palm,staff_arm,staff_palm
+
+def gesture(t,cues,role):
+    cue=next((c for c in cues if c['speaker']==role and c['start']<=t<c['end']),None)
+    return math.sin(math.pi*(t-cue['start'])/(cue['end']-cue['start']))**2 if cue else 0
+
+def apply_action(t,cues,offsets,sleeve,palm,staff_arm,staff_palm):
+    for role,path,hand,shoulder,rest,target,lengths in (
+        ('traveler',sleeve,palm,(103,211),(220,300),(245,245),(135,120)),
+        ('staff',staff_arm,staff_palm,(-95,260),(-110,335),(-235,275),(110,100))):
+        sh=(shoulder[0],shoulder[1]+offsets[role])
+        h=mix(rest,target,gesture(t,cues,role))
+        j=elbow(sh,h,*lengths,1 if role=='traveler' else -1)
+        path.set('d',f'M{sh[0]} {sh[1]}L{j[0]} {j[1]}L{h[0]} {h[1]}')
+        hand.set('cx',str(h[0]));hand.set('cy',str(h[1]))
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--scene', choices=['restaurant-ordering'], default='restaurant-ordering')
+    parser.add_argument('--scene-version', default='v1')
+    parser.add_argument('--locale', default='zh-CN')
+    args = parser.parse_args()
+    cfg = load_scene(args.scene, args.scene_version)
+    out = ROOT / cfg['output']
+    # A fresh frame directory prevents stale frames from earlier renders entering MP4.
+    out.mkdir(exist_ok=True)
+    frames = out/'frames'; frames.mkdir(exist_ok=True)
+    for old in frames.glob('frame-*.png'):
+        old.unlink()
+    review = out/'review'; review.mkdir(exist_ok=True)
+    for old in review.glob('frame-*.png'):
+        old.unlink()
+    def run(script, *argv):
+        subprocess.run([sys.executable, str(ROOT/'scripts'/script), *map(str, argv)], cwd=ROOT, check=True)
+    lesson_path = ROOT/cfg['lesson']
+    run('render_lesson_audio.py', '--lesson', lesson_path, '--locale', args.locale, '--out', out/'audio')
+    run('build_speaker_cues.py', lesson_path, out/'audio/subtitles.srt', out/'speaker-cues.json')
+    # Map semantic lesson roles to the unchanged v1 character rig before cue consumers.
+    cue_path=out/'speaker-cues.json'
+    mapped=json.loads(cue_path.read_text())
+    for cue in mapped:
+        cue['speaker']={'server':'staff','guest':'traveler'}[cue['speaker']]
+    cue_path.write_text(json.dumps(mapped))
+    run('build_expressive_cues.py', '--cues', out/'speaker-cues.json', '--out', out/'expressive.json')
+    run('build_mouth_envelope.py', '--audio', out/'audio/dialogue.wav', '--cues', out/'speaker-cues.json',
+        '--out', out/'mouth.json', '--frame-ms', 20)
+    cues = json.loads((out/'speaker-cues.json').read_text())
+    expressive = json.loads((out/'expressive.json').read_text())['events']
+    mouth = json.loads((out/'mouth.json').read_text())['frames']
+    lesson = json.loads(lesson_path.read_text())
+    lines = {d['id']: d['text'] for d in lesson['dialogue']}
+    sequences, visemes = build_viseme_timing(cues, lines)
+    (out/'viseme-cues.json').write_text(json.dumps({'method': 'weighted IPA allocation; not forced alignment',
+                                                 'sequences': sequences, 'timing': visemes}, indent=2))
+    root, nodes, sleeve, palm, staff_arm, staff_palm = build_scene(cfg)
+    roles = ('traveler', 'staff')
+    torso = {r: next(n for n in nodes[r] if n.get('fill') == ('url(#coat)' if r == 'traveler' else 'url(#uniform)')) for r in roles}
+    brows = {r: next(n for n in nodes[r+'-head'].iter() if n.get('d') == 'M35 49Q48 41 59 49') for r in roles}
+    body_samples = {r: [] for r in roles}; expressions = {r: [] for r in roles}
+    levels = {r: 0.0 for r in roles}; expression_levels = {r: 0.0 for r in roles}
+    shapes = {s: 0 for s in ('closed', 'small', 'wide', 'round', 'teeth')}
+    counts = dict(mouth=0, blink=0, nod=0)
+    audio = out/'audio/dialogue.wav'
+    with wave.open(str(audio)) as wav:
+        duration = wav.getnframes()/wav.getframerate()
+    fps = 30; total = math.ceil(duration*fps)
+    assert len(cues) == len(lines) == 6
+    review_indices = {min(total-1, round((c['start']+c['end'])*fps/2)) for c in cues}
+    states = []
+    camera_x = 40.0; camera_samples = []
+    import cairosvg
+    for i in range(total):
+        t = i/fps
+        offsets = animate_characters(t, fps, torso, body_samples, mouth, expressive, levels, cues, visemes,
+                                     lines, expression_levels, brows, expressions, shapes, nodes, counts)
+        apply_action(t,cues,offsets,sleeve,palm,staff_arm,staff_palm)
+        cue = next((c for c in cues if c['start'] <= t < c['end']), None)
+        target = 5 if cue and cue['speaker'] == 'traveler' else 75 if cue else 40
+        camera_x += (target-camera_x)*(1-math.exp(-1/(fps*.4)))
+        root.set('viewBox', f'{camera_x:.3f} 0 1840 1035')
+        png = frames/f'frame-{i:06}.png'
+        cairosvg.svg2png(bytestring=ET.tostring(root), write_to=str(png), output_width=1920, output_height=1080)
+        if i in review_indices:
+            (review/png.name).write_bytes(png.read_bytes())
+        camera_samples.append(camera_x)
+    assert all(v > 0 for v in counts.values()) and shapes['closed'] > 0
+    assert all(3 < max(v)-min(v) <= 3.60001 for v in body_samples.values())
+    video = out/'daily-english-restaurant-ordering.mp4'
+    srt = out/'audio/subtitles.srt'
+    subprocess.run(['ffmpeg', '-y', '-framerate', str(fps), '-i', str(frames/'frame-%06d.png'), '-i', str(audio),
+                    '-vf', "subtitles='"+str(srt).replace(':', r'\:')+"'", '-c:v', 'libx264', '-preset', 'fast',
+                    '-pix_fmt', 'yuv420p', '-af', 'apad', '-t', str(total/fps), '-c:a', 'aac',
+                    '-movflags', '+faststart', str(video)], check=True)
+    probe = json.loads(subprocess.check_output(['ffprobe', '-v', 'error', '-show_streams', '-show_format', '-of', 'json', str(video)]))
+    v = next(s for s in probe['streams'] if s['codec_type'] == 'video')
+    aud = next(s for s in probe['streams'] if s['codec_type'] == 'audio')
+    assert (v['width'], v['height'], v['r_frame_rate'], v['codec_name'], aud['codec_name']) == (1920, 1080, '30/1', 'h264', 'aac')
+    assert int(v['nb_frames']) == total and abs(float(probe['format']['duration'])-duration) <= 1/fps
+    assert float(aud['duration']) >= duration-1/fps
+    subprocess.run(['ffmpeg', '-v', 'error', '-i', str(video), '-f', 'null', '-'], check=True)
+    report = dict(status='passed', scene_id=args.scene, scene_version=args.scene_version,
+                  character_version=cfg['character_version'], dialogue_lines=len(lines), fps=fps, frames=total,
+                  resolution='1920x1080', video_codec='h264', audio_codec='aac', audio_duration_seconds=duration,
+                  duration_seconds=float(probe['format']['duration']), bytes=video.stat().st_size,
+                  sha256=hashlib.sha256(video.read_bytes()).hexdigest(), animation_frame_counts=counts, mouth_shape_frames=shapes,
+                  camera_pan_range=max(camera_samples)-min(camera_samples), review_keyframes=len(review_indices),
+                  limitations=['Standing restaurant dialogue preview; menu, water and bill are static props; handoff pending.',
+                               'Weighted IPA timing is approximate; visual and voice review pending.'])
+    (out/'report.json').write_text(json.dumps(report, indent=2))
+    print(json.dumps(report))
+
+
+if __name__ == '__main__':
+    main()
