@@ -216,6 +216,43 @@ def main():
             emotion_report.append({"character":index,"mesh":obj.name,"morph":key.name,"preset":"joy","peak":.35*weight})
     assert {r["character"] for r in emotion_report}=={0,1}
     (out/"emotion.json").write_text(json.dumps({"targets":emotion_report,"visual_acceptance":False},indent=2))
+    # Calibration sequence only: verify each native vowel morph independently.
+    visemes=[]
+    for index,objects in enumerate((first,second)):
+        source=Path("character-candidate" if index==0 else "male-candidate")
+        manifest=json.loads((source/"manifest.json").read_text())
+        channels={}
+        for vowel in ("a","i","u","e","o"):
+            bindings=vrm_blink_bindings(source/manifest["file"],vowel)
+            for mesh_name,idx,target_name,weight in bindings:
+                matches=[]
+                for obj in objects:
+                    if obj.type!="MESH" or not obj.data.shape_keys:
+                        continue
+                    names={obj.name,obj.data.name}
+                    names|={n.rsplit(".",1)[0] for n in names if n.rsplit(".",1)[-1].isdigit()}
+                    if mesh_name in names:
+                        key=obj.data.shape_keys.key_blocks.get(target_name) or obj.data.shape_keys.key_blocks.get("target_"+str(idx))
+                        if key is not None and key!=obj.data.shape_keys.reference_key:
+                            matches.append((obj,key))
+                assert len(matches)==1,(vowel,mesh_name,idx,len(matches))
+                obj,key=matches[0]
+                assert not any(b["character"]==index and b["morph"]==key.name for b in blink_report+emotion_report)
+                channel=channels.setdefault((obj.name,key.name),(key,{}))
+                channel[1][vowel]=weight
+                visemes.append({"character":index,"vowel":vowel,"mesh":obj.name,"morph":key.name,"weight":weight})
+        for key,weights in channels.values():
+            expected={}
+            for frame in range(1,151):
+                value=max([0.0]+[.65*weight*max(0,1-abs(frame-(8+15*n+75*index))/6) for n,vowel in enumerate(("a","i","u","e","o")) for weight in [weights.get(vowel,0)]])
+                key.value=value
+                key.keyframe_insert(data_path="value",frame=frame)
+                expected[frame]=value
+            for frame in (1,8,23,38,53,68,75,83,98,113,128,143,150):
+                scene.frame_set(frame)
+                assert abs(key.value-expected[frame])<.001
+    assert {(v["character"],v["vowel"]) for v in visemes}=={(i,v) for i in (0,1) for v in ("a","i","u","e","o")}
+    (out/"visemes.json").write_text(json.dumps({"targets":visemes,"mode":"vowel calibration only","phoneme_alignment":False,"visual_acceptance":False},indent=2))
     samples=[]
     for frame in (1,38,75,112,150):
         scene.frame_set(frame)
