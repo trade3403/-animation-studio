@@ -66,10 +66,12 @@ def main():
     r2,h2=place(second,.65,28)
     assert set(r1).isdisjoint(r2)
     height=max(h1,h2)
-    target=Vector((0,0,height/2))
+    target=Vector((0,0,height*.76))
     scene.camera.location=target+Vector((0,4,.05))
     scene.camera.rotation_euler=(target-scene.camera.location).to_track_quat("-Z","Y").to_euler()
-    scene.camera.data.ortho_scale=max(3.2,height*1280/720*1.25)
+    scene.camera.data.ortho_scale=max(2.05,height*1.16)
+    # Upper-body two-shot; retain enough horizontal space for both actors.
+    scene.camera.data.clip_end=100
     scene.render.fps=30
     scene.frame_start,scene.frame_end=1,150
     scene.cycles.samples=16
@@ -296,6 +298,7 @@ def main():
         samples.append([[list(b.rotation_quaternion) for r in rigs for b in r.pose.bones] for rigs in (r1,r2)])
     assert all(any(s[i]!=samples[0][i] for s in samples[1:]) for i in (0,1))
     assert all(o in first or o in second or o.hide_render for o in scene.objects if o.type=="MESH")
+    (out/"camera.json").write_text(json.dumps({"shot":"upper-body two-shot candidate","target":list(target),"ortho_scale":scene.camera.data.ortho_scale,"visual_acceptance":False},indent=2))
     (out/"composition.json").write_text(json.dumps({"excluded_meshes":excluded,"visible_meshes":[o.name for o in scene.objects if o.type=="MESH" and not o.hide_render]},indent=2))
     scene.render.filepath=str(frames/"frame-")
     start=time.monotonic()
