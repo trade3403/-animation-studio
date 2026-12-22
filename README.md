@@ -319,3 +319,8 @@ Daily English initial scope:
 ## SVG track: accepted PR #42 (S44a)
 - Merge 5c3f584ed16ac0fcf65d3c3f928e6323bfc5103a; CI 50954934878 job 157303182356 success. Legacy 608 frames / 20.266984s; composed v1 611 frames / 20.366984s, both 1080p30. Composed SHA256 24ad16e1896fc88eb17d7553edca07c782bbeb751b0003ac08549819d6668377. Nine locked inputs and exact static reconstruction passed.
 - Next S44b extract shared speech/animation runtime from composed renderer; keep legacy locked. Audio generated independently, not bit-identical. Visual review pending.
+
+
+## SVG track: accepted PR #43 (S44b)
+- Merge bd99600850173551eeb3b64ac80f0e583a98d2e3; CI 50961694131 job 157325414342 success; 2 speech runtime tests, 9 locked inputs, 2 exact character reconstruction checks and full dual render passed. Composed 608 frames, 20.266984s, 1080p30, SHA256 8f52a4ba9aa8d75011226ca9a3df34cdd54aa417567a885c572ee1819d4cacf2.
+- Next S44c extract reusable facial and breathing animation; airport prop logic remains separate. Visual acceptance pending.
