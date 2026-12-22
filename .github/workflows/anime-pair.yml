@@ -68,6 +68,12 @@ jobs:
           run-id: 50921828489
           github-token: ${{ github.token }}
           path: speech
+      - uses: actions/download-artifact@v4
+        with:
+          name: v28-phoneme-alignment
+          run-id: 50953651557
+          github-token: ${{ github.token }}
+          path: alignment
       - name: Prepare both animated rigs
         run: |
           blender -b --python-exit-code 1 --python scripts/anime/render_character.py -- character-candidate/manifest.json --motion-preview --save-rig /tmp/female.blend
@@ -89,7 +95,7 @@ jobs:
           python - <<'PY'
           import json
           r=json.load(open('artifacts-pair/visemes.json'))
-          assert r['mode']=='PCM amplitude baseline'
+          assert r['mode']=='forced-aligned phoneme visemes' and r['phoneme_alignment'] is True
           PY
           ffprobe -v error -select_streams a:0 -show_entries stream=codec_name,sample_rate -of json artifacts-pair/pair.mp4 > artifacts-pair/audio-probe.json
           python - <<'PY'
@@ -97,6 +103,8 @@ jobs:
           a=json.load(open('artifacts-pair/audio-probe.json'))['streams'][0]
           assert a['codec_name']=='aac' and a['sample_rate']=='22050'
           PY
+          cp alignment/{alignment,tracks}.json artifacts-pair/
+          cp speech/speech.json artifacts-pair/
           rm -r artifacts-pair/frames
       - uses: actions/upload-artifact@v4
         with:
