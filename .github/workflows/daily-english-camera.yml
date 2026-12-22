@@ -17,6 +17,8 @@ on:
       - 'scripts/verify_checkin_baseline.py'
       - 'scripts/verify_character_assets.py'
       - 'scripts/render_composed_checkin.py'
+      - 'scripts/speech_runtime.py'
+      - 'scripts/test_speech_runtime.py'
       - 'assets/characters/**'
       - '.github/workflows/daily-english-camera.yml'
   push:
@@ -36,6 +38,8 @@ on:
       - 'scripts/verify_checkin_baseline.py'
       - 'scripts/verify_character_assets.py'
       - 'scripts/render_composed_checkin.py'
+      - 'scripts/speech_runtime.py'
+      - 'scripts/test_speech_runtime.py'
       - 'assets/characters/**'
       - '.github/workflows/daily-english-camera.yml'
 permissions:
@@ -62,6 +66,8 @@ jobs:
             curl --fail --location --retry 3 "$base/en_US-$voice-medium.onnx" -o "models/en_US-$voice-medium.onnx"
             curl --fail --location --retry 3 "$base/en_US-$voice-medium.onnx.json" -o "models/en_US-$voice-medium.onnx.json"
           done
+      - name: Test shared speech runtime
+        run: python scripts/test_speech_runtime.py
       - name: Verify reusable character assets
         run: python scripts/verify_character_assets.py
       - name: Render camera video
