@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "scene_id": "restaurant-ordering",
+  "version": "v1",
+  "character_version": "v1",
+  "background": "assets/scenes/restaurant-svg-v1.svg",
+  "lesson": "lessons/daily-english/restaurant-ordering-a1-001.json",
+  "action_profile": "restaurant-v1",
+  "output": "artifacts-restaurant-ordering"
+}
