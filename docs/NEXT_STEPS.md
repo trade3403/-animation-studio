@@ -515,3 +515,8 @@ Start Daily English course data foundation. Do not build IELTS-only flows.
 ## V28 conversation camera checkpoint
 - ca9f0a9aa6f2f262eca193984fe0cb3ba29aba1c: pair CI 50966477785 job 157341246047 and fixture 50966477755 success; artifact 17509310960; CI MP4 SHA256 384c4310890fc56ec1d4373a88789ad8b8d6bbf28ab36285fbcb154cae4885c5. Upper-body camera candidate; independent visual review pending.
 - Next: airport check-in environment blockout, preserve character and speech regression; not final artwork.
+
+
+## V28 airport blockout checkpoint
+- 6bbe96813c89fe72ca65d1a69c22e93cbc50c791: pair CI 50969341355 job 157350618910 and fixture 50969341264 success; artifact 17509273635; MP4 SHA256 00cf8181ce2ae6272f5825de692ec3c52e8275675e3df4517232d2c3c8929d3e. Visual acceptance pending.
+- Next: check-in equipment and terminal signage blockout.
