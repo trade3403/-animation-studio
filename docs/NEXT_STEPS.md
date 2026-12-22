@@ -500,3 +500,8 @@ Start Daily English course data foundation. Do not build IELTS-only flows.
 ## V28 acoustic alignment checkpoint
 - 9f510ded3f5e5379db451bb69e958645acb6526d: alignment CI 50953651557 job 157298955851 and fixture 50953651564 success. Artifact 17502384295. Actual PocketSphinx intervals: female 17, male 12 including silence. Two 150-frame tracks validated. Alignment accuracy and visual acceptance not independently measured.
 - Next: integrate verified tracks into native morph rendering, retain PCM fallback for legacy previews.
+
+
+## V28 aligned render checkpoint
+- 08619ce345f45f64aa571f0888e0c98b7d937c14: pair CI 50957993120 job 157313291082 success; artifact 17505348126; CI MP4 SHA256 ddf2449a9846d8bd384c37bc824544e0301fc780c09a5ac042e0be730970026b. Forced-aligned native viseme rendering and audio mux passed. Visual and listening acceptance pending.
+- Next: reviewable close-up frames and bilingual subtitle delivery with verified aligned source.
