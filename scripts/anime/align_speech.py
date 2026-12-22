@@ -23,13 +23,19 @@ def main():
         decoder.end_utt()
         alignment=decoder.get_alignment()
         phones=[]
+        previous_tick=0
         for word in alignment:
             for phone in word:
-                start=line["start"]+phone.start/100
-                end=min(line["end"],start+phone.duration/100)
+                tick=int(phone.start)
+                stop=tick+int(phone.duration)
+                assert tick>=previous_tick, ("overlapping acoustic frames",phone.name,tick,previous_tick)
+                previous_tick=stop
+                start=round(line["start"]+tick/100,9)
+                end=min(line["end"],round(line["start"]+stop/100,9))
                 if end>start:
                     phones.append({"phone":phone.name.upper(),"start":start,"end":end})
         assert len(phones)>3 and any(p["phone"] not in ("SIL","SP","SPN") for p in phones)
+        print("Acoustic phone intervals:",line["role"],json.dumps(phones),flush=True)
         weights=track(phones,timeline["duration"])
         assert len(weights)==150 and any(sum(w.values())>.1 for w in weights)
         characters.append({"role":line["role"],"phones":phones})
