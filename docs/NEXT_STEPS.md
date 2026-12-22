@@ -505,3 +505,8 @@ Start Daily English course data foundation. Do not build IELTS-only flows.
 ## V28 aligned render checkpoint
 - 08619ce345f45f64aa571f0888e0c98b7d937c14: pair CI 50957993120 job 157313291082 success; artifact 17505348126; CI MP4 SHA256 ddf2449a9846d8bd384c37bc824544e0301fc780c09a5ac042e0be730970026b. Forced-aligned native viseme rendering and audio mux passed. Visual and listening acceptance pending.
 - Next: reviewable close-up frames and bilingual subtitle delivery with verified aligned source.
+
+
+## V28 aligned review checkpoint
+- a395e0295025f41aeba6504e3afb9f374af138e8: CI 50962244178 job 157327241907 success; artifact 17506482928. Independently downloaded and verified MP4 SHA256 7dc84622104e3fc39e2ad0db48eeac265d327619866239f0c6da57272acca16b and contact sheet hash; ffprobe 150 frames, 1280x720, 30 FPS, 5 seconds, H264/AAC. Contact sheet shows no white helper sphere, readable bilingual captions, stiff full-body poses and small faces; wardrobe unsuitable for airport staff. Visual acceptance remains false.
+- Next: waist-up two-shot framing to review facial animation, then scene and wardrobe.
