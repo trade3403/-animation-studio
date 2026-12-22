@@ -441,3 +441,14 @@ Start Daily English course data foundation. Do not build IELTS-only flows.
 - Merge 8ad363e03e17ca3ae463d5e8c76d773e1adcbc1d; CI run 50967073148, job 157343184734: success. Three scene configuration tests, shared runtime tests, nine locked inputs, exact character reconstruction and both full video renders passed.
 - Composed check-in: 621 frames, 20.7 seconds, 1920x1080 at 30 fps; SHA256 7029a1c245a6e61bcaaaba5c8a6efefb615d555f4257b2965c5062b923139819. Artifact 17508968953. Visual review remains pending.
 - Next S46: independent airport boarding gate scene and action adapter using v1 characters and shared speech/motion runtime. Keep check-in and Blender tracks isolated.
+
+
+## SVG track: accepted PR #46 (S46) — 2026-12-22
+- Verified implementation commit 8677236316584fa17928566b24bedf1a9d6e3b98: all 14 PR workflows succeeded. Primary render CI 50971021681, job 157356172952; catalog CI 50971021525 validated four registered lessons, including boarding (8 dialogue lines, 5 vocabulary entries, 2 quizzes).
+- Added a distinct airport gate environment, boarding lesson, scanner contact/withdrawal and staff direction gesture. Reuses v1 characters and unchanged shared speech/facial/breathing runtime. Check-in assets and Blender track remain separate.
+- Final boarding MP4: 18.7s, 561 frames, 1920x1080 at 30 fps, H.264/AAC, 1846715 bytes. Full decode and audio-duration checks passed. SHA256 eb3edf2ad0d991f19672e9d5fdb9bed7af3392334598e7f6e5320e96c3bad7d7.
+- Actual phase frame counts: hold 157, present 97, scan 27, return 76, ready 204. Measured pass-grip and barcode-to-scanner anchor errors: 0 SVG units; maximum palm step 1.771450 SVG units/frame. These are animation-coordinate checks, not physical contact validation.
+- Artifact: [daily-english-airport-boarding-v1](https://github.com/trade3403/-animation-studio/actions/runs/50971021681/artifacts/17510039538), including MP4, report, action states, subtitles and 26 review frames.
+- Run from repository root: `python scripts/render_airport_boarding.py --scene airport-boarding --scene-version v1 --locale zh-CN`. Output: `artifacts-airport-boarding/`; check-in output remains `artifacts-camera-composed/`.
+- Visual and voice acceptance pending. Arms use stylized two-bone IK; IPA timing remains approximate, not forced alignment. Source changes in this acceptance update are documentation only; CI evidence above pins the tested implementation commit.
+- Next S47: dual-scene batch regression and failure/output isolation checks. Keep the locked legacy baseline and independent Blender track intact.
