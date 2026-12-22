@@ -480,3 +480,8 @@ Start Daily English course data foundation. Do not build IELTS-only flows.
 ## V28 audiovisual checkpoint
 - a7384832f43df883447ecb969129f2490915a869: CI 50926802406 job 157208839306 success; artifact 17491492013; CI MP4 SHA256 49054db42b388f93c60ed31653a3e2c6d31b1af897c099f66a0e6eb38ab103a6. 1280x720, 150 frames, 30 FPS, AAC 22050 Hz and bilingual soft subtitles verified. Independent playback and visual acceptance pending.
 - Next: native VRM vowel morph calibration, then speech-driven timing; no phoneme alignment claimed.
+
+
+## V28 vowel calibration checkpoint
+- ff997eaaab42a9e570498c9386a85daa35f247cc: pair CI 50936042135 job 157240072749 and fixture 50936042177 success. A/I/U/E/O female targets 29–33, male 28–32. CI MP4 SHA256 e301eddfe04fe8512507f1ce6f4cd841be6d8c0cc5180b3a7efe9fa0972a6ebb. Calibration only, visual acceptance pending.
+- Next: speech PCM driven mouth opening baseline, then phoneme alignment.
