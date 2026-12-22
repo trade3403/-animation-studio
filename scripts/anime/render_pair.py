@@ -239,6 +239,17 @@ def main():
             assert max(values)>.1
             envelopes[index]=values
         assert all(not(a>0 and b>0) for a,b in zip(envelopes[0],envelopes[1]))
+    aligned_path=Path("alignment/tracks.json")
+    aligned=aligned_path.exists()
+    if aligned:
+        assert speech_driven,"Aligned tracks require corresponding speech"
+        data=json.loads(aligned_path.read_text())
+        assert data["alignment_method"]=="forced_alignment" and data["fps"]==30
+        tracks=data["tracks"]
+        assert len(tracks)==2 and all(len(t)==150 for t in tracks)
+        for t in tracks:
+            assert all(set(w)==set("aiueo") and all(math.isfinite(v) and 0<=v<=1 for v in w.values()) and sum(w.values())<=1.000001 for w in t)
+        assert all(not(sum(a.values())>0 and sum(b.values())>0) for a,b in zip(*tracks))
     visemes=[]
     for index,objects in enumerate((first,second)):
         source=Path("character-candidate" if index==0 else "male-candidate")
@@ -267,7 +278,9 @@ def main():
             expected={}
             for frame in range(1,151):
                 value=max([0.0]+[.65*weight*max(0,1-abs(frame-(8+15*n+75*index))/6) for n,vowel in enumerate(("a","i","u","e","o")) for weight in [weights.get(vowel,0)]])
-                if speech_driven:
+                if aligned:
+                    value=min(1,sum(tracks[index][frame-1][v]*w for v,w in weights.items()))
+                elif speech_driven:
                     value=envelopes[index][frame-1]*weights.get("a",0)
                 key.value=value
                 key.keyframe_insert(data_path="value",frame=frame)
@@ -276,7 +289,7 @@ def main():
                 scene.frame_set(frame)
                 assert abs(key.value-expected[frame])<.001
     assert {(v["character"],v["vowel"]) for v in visemes}=={(i,v) for i in (0,1) for v in ("a","i","u","e","o")}
-    (out/"visemes.json").write_text(json.dumps({"targets":visemes,"mode":"PCM amplitude baseline" if speech_driven else "vowel calibration only","phoneme_alignment":False,"visual_acceptance":False},indent=2))
+    (out/"visemes.json").write_text(json.dumps({"targets":visemes,"mode":"forced-aligned phoneme visemes" if aligned else ("PCM amplitude baseline" if speech_driven else "vowel calibration only"),"phoneme_alignment":aligned,"visual_acceptance":False},indent=2))
     samples=[]
     for frame in (1,38,75,112,150):
         scene.frame_set(frame)
