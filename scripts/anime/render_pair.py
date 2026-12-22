@@ -300,6 +300,32 @@ def main():
     assert all(o in first or o in second or o.hide_render for o in scene.objects if o.type=="MESH")
     (out/"camera.json").write_text(json.dumps({"shot":"upper-body two-shot candidate","target":list(target),"ortho_scale":scene.camera.data.ortho_scale,"visual_acceptance":False},indent=2))
     (out/"composition.json").write_text(json.dumps({"excluded_meshes":excluded,"visible_meshes":[o.name for o in scene.objects if o.type=="MESH" and not o.hide_render]},indent=2))
+    # Airport environment blockout behind actors, deliberately not final artwork.
+    environment=[]
+    def panel(name,location,dimensions,color):
+        bpy.ops.mesh.primitive_cube_add(size=1,location=location)
+        obj=bpy.context.object
+        obj.name="Airport_"+name
+        obj.dimensions=dimensions
+        mat=bpy.data.materials.new(obj.name)
+        mat.use_nodes=True
+        nodes=mat.node_tree.nodes
+        nodes.clear()
+        em=nodes.new("ShaderNodeEmission")
+        em.inputs["Color"].default_value=(*color,1)
+        output=nodes.new("ShaderNodeOutputMaterial")
+        mat.node_tree.links.new(em.outputs[0],output.inputs["Surface"])
+        obj.data.materials.append(mat)
+        environment.append(obj.name)
+        return obj
+    panel("terminal_wall",(0,-2.5,height*.9),(8,.12,height*3),(.28,.38,.48))
+    panel("window_band",(0,-2.39,height*1.05),(7,.05,height*.85),(.48,.67,.79))
+    for x in (-2.4,-1.2,0,1.2,2.4):
+        panel("window_mullion",(x,-2.32,height*1.05),(.055,.05,height*.85),(.16,.23,.32))
+    panel("counter_back",(0,-.95,height*.36),(2.7,.55,height*.72),(.15,.25,.36))
+    panel("counter_top",(0,-.95,height*.74),(2.8,.64,.07),(.65,.72,.76))
+    (out/"environment.json").write_text(json.dumps({"scene":"airport_checkin_blockout","objects":environment,"visual_acceptance":False},indent=2))
+    assert len(environment)==9
     scene.render.filepath=str(frames/"frame-")
     start=time.monotonic()
     bpy.ops.render.render(animation=True)
