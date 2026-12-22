@@ -366,3 +366,16 @@ Daily English initial scope:
 - Tested bbcb1484b44657e6c43ec227f40eae840dd871ec; merge b70feed6e5feee9cd228104f7165dd12ca55b2d6; CI 50990926012 job 157421057652 success. Four scene renders passed: check-in 607 frames, boarding 567, restaurant 459, hotel 488.
 - Hotel 16.266984s, 1080p30 H264/AAC, 1127531 bytes, SHA256 a6829ff7b1a21d89c1a02b609a9ae8e5257b084dd02efe90941e71673fdb0ad2; six subtitle cues, 24 review frames, artifact 17518956861. ID remains guest-owned; room key placement stylized. Visual/voice acceptance pending.
 - Next S48c independent production output verification and negative tests; preserve locked baseline and Blender track.
+
+## SVG track: accepted PR #50 (S48c) — 2026-12-22
+- Tested implementation 34c08a77ac7dca0e139783247e0c3515d27e8875; squash merge 358dc57dfa63fbe08481f2267ee614e7e4108c38; CI [50993283969](https://github.com/trade3403/-animation-studio/actions/runs/50993283969), job 157428663653: success. Locked check-in baseline, reusable character reconstruction, regression suite, production rejection cases and all four independent output validations passed.
+- All four videos 1920x1080, 30 fps, H.264/AAC, full decode passed. Output hashes, bytes, scene identity, frame count, dialogue cue order/completeness, timing bounds, subtitle count and batch/report agreement verified.
+| Scene | Frames | Duration (s) | Cues | SHA256 | Artifact ID |
+| --- | ---: | ---: | ---: | --- | ---: |
+| airport-checkin | 603 | 20.1 | 8 | 548b740c33ee4bd616930d330426a37b00cd19a4fad7cffcb1c391462d6890f5 | 17520465604 |
+| airport-boarding | 566 | 18.866984 | 8 | 2c61ba5b1378e5705748486e72e494b8e511270d747dfb9f856eb18c258853d6 | 17519223406 |
+| restaurant-ordering | 461 | 15.366984 | 6 | a1bd8c60891bfc1ed0b84982d807a8b154545a3877f39ecedad59b9522000383 | 17519203355 |
+| hotel-checkin | 480 | 16.0 | 6 | 8e1789457bf18fcf9a9124d9314675eaa0969138b0931f88880cfb08dd8b1dc2 | 17520615269 |
+- Independent verification report: [artifact 17519996538](https://github.com/trade3403/-animation-studio/actions/runs/50993283969/artifacts/17519996538); batch report artifact 17519981477. Run batch renderer before `python scripts/verify_production.py`.
+- Machine verification is not human visual or voice acceptance; stylized contact and approximate IPA timing limitations remain. Preserve v1 and the separate Blender track.
+- Next S49: opt-in visual/character art and animation quality upgrade; maintain locked v1 regression and four-scene production checks.
