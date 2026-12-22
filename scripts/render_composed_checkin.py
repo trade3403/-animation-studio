@@ -13,6 +13,8 @@ p.add_argument("--fps",type=int,choices=[25,30,60],default=30)
 p.add_argument('--character-version', choices=['v1'], default=None)
 a=p.parse_args()
 cfg=load_scene(a.scene,a.scene_version)
+if cfg["action_profile"] != "checkin-v1":
+ raise SystemExit("use render_airport_boarding.py for boarding scenes")
 if a.lesson is not None and Path(a.lesson).resolve() != (ROOT / cfg["lesson"]).resolve():
  raise SystemExit("lesson does not match scene manifest")
 if a.character_version is not None and a.character_version != cfg["character_version"]:
@@ -290,3 +292,4 @@ report["scene_version"]=a.scene_version
 report["character_version"]=a.character_version
 report["character_source"]="independent SVG assets"
 (out/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2));print(json.dumps(report,ensure_ascii=False))
+

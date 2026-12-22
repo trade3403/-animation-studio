@@ -3,7 +3,10 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-REGISTRY = {("airport-checkin","v1"): "scenes/airport-checkin/scene-v1.json"}
+REGISTRY = {(name,"v1"): f"scenes/{name}/scene-v1.json"
+            for name in ("airport-checkin", "airport-boarding")}
+PROFILES = {"airport-checkin": ("checkin-v1", "artifacts-camera-composed"),
+            "airport-boarding": ("boarding-v1", "artifacts-airport-boarding")}
 
 def load_scene(scene_id, version, root=ROOT):
     key=(scene_id,version)
@@ -12,15 +15,17 @@ def load_scene(scene_id, version, root=ROOT):
     data=json.loads((root / REGISTRY[key]).read_text())
     if data.get("schema_version")!=1 or (data.get("scene_id"),data.get("version"))!=key:
         raise ValueError("scene identity mismatch")
-    if data.get("action_profile")!="checkin-v1" or data.get("character_version")!="v1":
+    profile, expected_output = PROFILES[scene_id]
+    if data.get("action_profile")!=profile or data.get("character_version")!="v1":
         raise ValueError("unsupported action or character version")
-    if data.get("output")!="artifacts-camera-composed":
+    if data.get("output")!=expected_output:
         raise ValueError("unexpected output directory")
     for field, prefix in (("background","assets/scenes"),("lesson","lessons/daily-english")):
         p=(root / data[field]).resolve()
         if not p.is_relative_to((root / prefix).resolve()) or not p.is_file():
             raise ValueError("invalid scene asset: "+field)
     output=(root / data["output"]).resolve()
-    if output != root.resolve() / "artifacts-camera-composed":
+    if output != root.resolve() / expected_output:
         raise ValueError("output symlink or escape")
     return data
+
