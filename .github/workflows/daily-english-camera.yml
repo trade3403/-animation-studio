@@ -12,6 +12,9 @@ on:
       - 'scripts/render_lesson_audio.py'
       - 'lessons/daily-english/**'
       - 'assets/scenes/airport-v6.svg'
+      - 'assets/scenes/airport-svg-*.svg'
+      - 'scenes/airport-checkin/**'
+      - 'scripts/verify_checkin_baseline.py'
       - '.github/workflows/daily-english-camera.yml'
   push:
     branches: [main]
@@ -25,6 +28,9 @@ on:
       - 'scripts/render_lesson_audio.py'
       - 'lessons/daily-english/**'
       - 'assets/scenes/airport-v6.svg'
+      - 'assets/scenes/airport-svg-*.svg'
+      - 'scenes/airport-checkin/**'
+      - 'scripts/verify_checkin_baseline.py'
       - '.github/workflows/daily-english-camera.yml'
 permissions:
   contents: read
@@ -37,6 +43,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Verify locked check-in baseline
+        run: python scripts/verify_checkin_baseline.py
       - name: Install dependencies and Piper voices
         run: |
           sudo apt-get update -qq
