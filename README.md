@@ -309,3 +309,8 @@ Daily English initial scope:
 ## SVG track: accepted PR #40 (S42)
 - Merge f21f8cea8ed6226f01b28803e7a35d3f3f7a0071; CI 50953363586 job 157297965313 success; 9 locked source blobs passed; 618 frames, 20.6s, 1080p30, 1281568 bytes; SHA256 f10c5bacb7eb3e446dc91917ef3ec62d785b106b13ded025798a8096a24c700a.
 - Strict baseline lock preserves existing source, not bit-identical stochastic audio. Next S43: extract versioned character assets and verify reconstruction; retain legacy renderer.
+
+
+## SVG track: accepted PR #41 (S43)
+- Merge 60cc6598e88f32fd6aeb3beb6c8d25a0d7716b1d; CI 50954338361 job 157301242638 success; 9 locked inputs, 2 character assets, exact canonical scene and 1080p PNG reconstruction passed. Legacy render 614 frames, 20.466984s, 1080p30, 1270941 bytes; SHA256 993ffc2119bb75c93fa40a4d10bc64beb69e1490631ba447465bd4cc7560bd00.
+- Next S44: integrate versioned character composition into separate renderer entrypoint while retaining locked legacy renderer. Embedded props and placement still legacy; general scene actions pending.
