@@ -15,6 +15,8 @@ on:
       - 'assets/scenes/airport-svg-*.svg'
       - 'scenes/airport-checkin/**'
       - 'scripts/verify_checkin_baseline.py'
+      - 'scripts/verify_character_assets.py'
+      - 'assets/characters/**'
       - '.github/workflows/daily-english-camera.yml'
   push:
     branches: [main]
@@ -31,6 +33,8 @@ on:
       - 'assets/scenes/airport-svg-*.svg'
       - 'scenes/airport-checkin/**'
       - 'scripts/verify_checkin_baseline.py'
+      - 'scripts/verify_character_assets.py'
+      - 'assets/characters/**'
       - '.github/workflows/daily-english-camera.yml'
 permissions:
   contents: read
@@ -56,6 +60,8 @@ jobs:
             curl --fail --location --retry 3 "$base/en_US-$voice-medium.onnx" -o "models/en_US-$voice-medium.onnx"
             curl --fail --location --retry 3 "$base/en_US-$voice-medium.onnx.json" -o "models/en_US-$voice-medium.onnx.json"
           done
+      - name: Verify reusable character assets
+        run: python scripts/verify_character_assets.py
       - name: Render camera video
         run: python scripts/render_daily_english_camera.py --lesson lessons/daily-english/airport-check-in-a1-001.json --locale zh-CN
       - uses: actions/upload-artifact@v4
