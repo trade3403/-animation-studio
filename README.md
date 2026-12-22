@@ -347,3 +347,8 @@ Daily English initial scope:
 - Run from repository root: `python scripts/render_airport_boarding.py --scene airport-boarding --scene-version v1 --locale zh-CN`. Output: `artifacts-airport-boarding/`; check-in output remains `artifacts-camera-composed/`.
 - Visual and voice acceptance pending. Arms use stylized two-bone IK; IPA timing remains approximate, not forced alignment. Source changes in this acceptance update are documentation only; CI evidence above pins the tested implementation commit.
 - Next S47: dual-scene batch regression and failure/output isolation checks. Keep the locked legacy baseline and independent Blender track intact.
+
+
+## SVG track: accepted PR #47 (S47)
+- Merge 301db9504385da96eca80516594d7f8c544f7535; CI 50974874011 job 157368841168 success. Batch check-in 624 frames / 20.8s / 1255448 bytes; boarding 565 frames / 18.833333s / 1831627 bytes; both 1080p30 H264/AAC. SHA256 check-in de2b6800a2e7974e2b65af0b86827285515d2a826adadde4ebb6d5a184aa5134; boarding 00543774b2c3a0ba635d398ec7101c6a02a0fca273e4d6001debcc0c2575cf98. Batch integrity and isolation regression passed.
+- Next S48a restaurant scene adapter, then hotel. Visual acceptance pending; sequential batch only.
