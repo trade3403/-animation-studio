@@ -24,7 +24,7 @@ class BatchTest(unittest.TestCase):
                 (out/"report.json").write_text(json.dumps(dict(status="passed",scene_id=s,scene_version="v1",character_version="v1",resolution="1920x1080",fps=30,sha256=digest(video),bytes=video.stat().st_size)))
             fail=[True]
             with patch("render_scene_batch.load_scene",side_effect=config):
-                self.assertEqual([r["status"] for r in batch(scenes,root,run)],["failed","passed"])
+                self.assertEqual([r["status"] for r in batch(scenes,root,run)],["failed"]+["passed"]*(len(scenes)-1))
                 video=root/scenes[1]/RENDERERS[scenes[1]][1]
                 before=digest(video)
                 fail[0]=False

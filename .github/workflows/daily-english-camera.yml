@@ -15,6 +15,11 @@ on:
       - 'assets/scenes/airport-svg-*.svg'
       - 'scenes/airport-checkin/**'
       - 'scenes/airport-boarding/**'
+      - 'scenes/restaurant-ordering/**'
+      - 'assets/scenes/restaurant-svg-v1.svg'
+      - 'scripts/restaurant_motion.py'
+      - 'scripts/render_restaurant.py'
+      - 'scripts/test_restaurant.py'
       - 'scripts/render_airport_boarding.py'
       - 'scripts/boarding_motion.py'
       - 'scripts/test_boarding.py'
@@ -46,6 +51,11 @@ on:
       - 'assets/scenes/airport-svg-*.svg'
       - 'scenes/airport-checkin/**'
       - 'scenes/airport-boarding/**'
+      - 'scenes/restaurant-ordering/**'
+      - 'assets/scenes/restaurant-svg-v1.svg'
+      - 'scripts/restaurant_motion.py'
+      - 'scripts/render_restaurant.py'
+      - 'scripts/test_restaurant.py'
       - 'scripts/render_airport_boarding.py'
       - 'scripts/boarding_motion.py'
       - 'scripts/test_boarding.py'
@@ -90,6 +100,8 @@ jobs:
         run: python scripts/test_scene_config.py
       - name: Test boarding action and scene adapter
         run: python scripts/test_boarding.py
+      - name: Test restaurant scene adapter
+        run: python scripts/test_restaurant.py
       - name: Test shared speech runtime
         run: python scripts/test_speech_runtime.py
       - name: Test shared character motion
@@ -110,7 +122,7 @@ jobs:
           retention-days: 7
       - name: Test batch failure isolation
         run: python scripts/test_scene_batch.py
-      - name: Render both scenes through batch entrypoint
+      - name: Render all registered scenes through batch entrypoint
         run: python scripts/render_scene_batch.py
       - uses: actions/upload-artifact@v4
         with:
@@ -136,5 +148,16 @@ jobs:
             artifacts-airport-boarding/*.json
             artifacts-airport-boarding/audio/subtitles.srt
             artifacts-airport-boarding/review/*.png
+          if-no-files-found: error
+          retention-days: 7
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daily-english-restaurant-ordering-v1
+          path: |
+            artifacts-restaurant-ordering/*.mp4
+            artifacts-restaurant-ordering/*.json
+            artifacts-restaurant-ordering/audio/subtitles.srt
+            artifacts-restaurant-ordering/review/*.png
           if-no-files-found: error
           retention-days: 7
