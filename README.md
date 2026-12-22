@@ -390,3 +390,8 @@ Daily English initial scope:
 ## V28 phoneme conversion regression
 - 027819df64a8f339fae956a9db431dd9543002f0: generic character import CI 50947750381 success; no dedicated phoneme alignment coverage yet.
 - Next: offline acoustic forced alignment with actual WAV and transcript, then viseme integration.
+
+
+## V28 acoustic alignment checkpoint
+- 9f510ded3f5e5379db451bb69e958645acb6526d: alignment CI 50953651557 job 157298955851 and fixture 50953651564 success. Artifact 17502384295. Actual PocketSphinx intervals: female 17, male 12 including silence. Two 150-frame tracks validated. Alignment accuracy and visual acceptance not independently measured.
+- Next: integrate verified tracks into native morph rendering, retain PCM fallback for legacy previews.
