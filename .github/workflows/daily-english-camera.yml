@@ -18,6 +18,8 @@ on:
       - 'scripts/verify_character_assets.py'
       - 'scripts/render_composed_checkin.py'
       - 'scripts/speech_runtime.py'
+      - 'scripts/character_motion.py'
+      - 'scripts/test_character_motion.py'
       - 'scripts/test_speech_runtime.py'
       - 'assets/characters/**'
       - '.github/workflows/daily-english-camera.yml'
@@ -39,6 +41,8 @@ on:
       - 'scripts/verify_character_assets.py'
       - 'scripts/render_composed_checkin.py'
       - 'scripts/speech_runtime.py'
+      - 'scripts/character_motion.py'
+      - 'scripts/test_character_motion.py'
       - 'scripts/test_speech_runtime.py'
       - 'assets/characters/**'
       - '.github/workflows/daily-english-camera.yml'
@@ -68,6 +72,8 @@ jobs:
           done
       - name: Test shared speech runtime
         run: python scripts/test_speech_runtime.py
+      - name: Test shared character motion
+        run: python scripts/test_character_motion.py
       - name: Verify reusable character assets
         run: python scripts/verify_character_assets.py
       - name: Render camera video
