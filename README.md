@@ -370,3 +370,8 @@ Daily English initial scope:
 ## V28 offline speech checkpoint
 - 31a077f2a28beeb323ef812a78bc126a77bca4bf: speech CI 50921828489 job 157192202510 success; artifact 17490975353. Piper 1.3.0, Amy and Lessac, 22050 Hz mono PCM, five-second nonoverlapping dialogue timeline verified by CI. Listening quality, voice revision pinning and license review pending.
 - Next: mux verified pair video and speech artifacts with bilingual subtitle timeline; no phoneme alignment claimed.
+
+
+## V28 audiovisual checkpoint
+- a7384832f43df883447ecb969129f2490915a869: CI 50926802406 job 157208839306 success; artifact 17491492013; CI MP4 SHA256 49054db42b388f93c60ed31653a3e2c6d31b1af897c099f66a0e6eb38ab103a6. 1280x720, 150 frames, 30 FPS, AAC 22050 Hz and bilingual soft subtitles verified. Independent playback and visual acceptance pending.
+- Next: native VRM vowel morph calibration, then speech-driven timing; no phoneme alignment claimed.
