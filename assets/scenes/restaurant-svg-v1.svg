@@ -1,1 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080"><defs><linearGradient id="wall" x2="0" y2="1"><stop stop-color="#e8cbb0"/><stop offset="1" stop-color="#9b6550"/></linearGradient></defs><rect width="1920" height="1080" fill="url(#wall)"/><rect y="740" width="1920" height="340" fill="#a58b72"/><rect x="100" y="100" width="480" height="450" rx="20" fill="#36536a"/><path d="M340 100V550M100 325H580" stroke="#e8d3ae" stroke-width="16"/><rect x="690" y="90" width="540" height="100" rx="12" fill="#573c30"/><text x="960" y="155" text-anchor="middle" font-family="DejaVu Sans" font-size="42" fill="#fff4dc">RESTAURANT</text><g id="traveler"/><g id="staff"/><rect x="810" y="720" width="580" height="160" rx="15" fill="#76513d"/><ellipse cx="1100" cy="720" rx="300" ry="65" fill="#e8d9bd"/><rect x="880" y="680" width="110" height="70" rx="4" fill="#a74e40"/><text x="935" y="720" text-anchor="middle" font-size="20" fill="white">MENU</text><rect x="1110" y="650" width="45" height="75" rx="8" fill="#b8dce1" stroke="#527b85" stroke-width="3"/><rect x="1230" y="695" width="85" height="45" fill="#fff8e9"/><text x="1272" y="724" text-anchor="middle" font-size="18">BILL</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080">
+<defs>
+ <linearGradient id="rest-wall" x2="0" y2="1"><stop stop-color="#53443d"/><stop offset="1" stop-color="#9b7960"/></linearGradient>
+ <linearGradient id="rest-window" x2="0" y2="1"><stop stop-color="#253a50"/><stop offset="1" stop-color="#77949c"/></linearGradient>
+ <linearGradient id="rest-wood" x2="1" y2="1"><stop stop-color="#b78154"/><stop offset=".5" stop-color="#8e5d40"/><stop offset="1" stop-color="#51382f"/></linearGradient>
+ <linearGradient id="rest-floor" x2="0" y2="1"><stop stop-color="#b79a7e"/><stop offset="1" stop-color="#594137"/></linearGradient>
+ <radialGradient id="rest-light"><stop stop-color="#ffe3a9" stop-opacity=".55"/><stop offset="1" stop-color="#ffe3a9" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1920" height="1080" fill="url(#rest-wall)"/>
+<g id="restaurant-far">
+ <rect x="80" y="95" width="1030" height="500" rx="15" fill="#352e2d"/>
+ <rect x="100" y="115" width="990" height="460" fill="url(#rest-window)"/>
+ <path d="M110 500V370H190V450H250V300H325V460H400V390H480V510H570V330H650V475H730V400H820V480H900V290H980V500H1080V575H110Z" fill="#33464d"/>
+ <path d="M100 115L460 115 100 485Z M650 115H800L420 575H270Z" fill="#e4edef" opacity=".12"/>
+ <path d="M430 115V575M760 115V575M100 360H1090" stroke="#58413a" stroke-width="13"/>
+ <rect x="1210" y="95" width="590" height="285" rx="12" fill="#312d2a" stroke="#b99a72" stroke-width="7"/>
+ <text x="1505" y="150" font-family="DejaVu Sans" text-anchor="middle" font-size="35" fill="#f8deb0">TODAY'S MENU</text>
+ <g font-family="DejaVu Sans" fill="#f4ebd6" font-size="28"><text x="1260" y="210">Chicken</text><text x="1260" y="258">Seasonal salad</text><text x="1260" y="306">Water</text></g>
+ <path d="M1240 175H1770M1240 330H1770" stroke="#907e69" stroke-width="2"/>
+ <path d="M0 590H1920V650H0Z" fill="#594337"/>
+</g>
+<path d="M0 650H1920V1080H0Z" fill="url(#rest-floor)"/>
+<path d="M960 650L80 1080M960 650L1840 1080M0 810H1920M0 965H1920" stroke="#d2b49a" stroke-width="3" opacity=".4"/>
+<g fill="#d7a56c"><ellipse cx="330" cy="160" rx="160" ry="145" fill="url(#rest-light)"/><ellipse cx="960" cy="160" rx="210" ry="180" fill="url(#rest-light)"/><path d="M330 0V112M960 0V112" stroke="#302c29" stroke-width="8"/><path d="M250 170Q330 82 410 170ZM880 170Q960 82 1040 170Z" stroke="#d4a66d" stroke-width="4"/></g>
+<g fill="url(#rest-wood)" stroke="#533c32" stroke-width="5"><ellipse cx="210" cy="720" rx="180" ry="35"/><path d="M180 740H240V900H180Z"/><ellipse cx="1700" cy="735" rx="180" ry="35"/><path d="M1670 750H1730V910H1670Z"/></g>
+<g id="traveler"/><g id="staff"/>
+<!-- A restaurant service table hides the waist of the shared staff sprite. -->
+<g id="restaurant-table">
+ <ellipse cx="1020" cy="895" rx="430" ry="32" fill="#342c28" opacity=".3"/>
+ <path d="M730 681H1440V885H730Z" fill="url(#rest-wood)"/>
+ <path d="M730 681H1440L1480 650H760Z" fill="#d1ae81" stroke="#74553e" stroke-width="3"/>
+ <path d="M745 699H1425V718H745Z" fill="#d6a16a" opacity=".6"/>
+ <path d="M780 737H1390V856H780Z" fill="none" stroke="#d0a477" stroke-width="4"/>
+ <ellipse cx="900" cy="666" rx="65" ry="14" fill="#f3eadb" stroke="#a09687" stroke-width="3"/>
+ <path d="M830 650V677M821 650V660M839 650V660M970 650V677" stroke="#8a8b84" stroke-width="4" stroke-linecap="round"/>
+</g>
+</svg>
