@@ -298,3 +298,9 @@ Daily English initial scope:
 ## SVG track: accepted PR #38 (S37b)
 - Merge d6121070e51bec37dce57528a605036e3eb87f63; CI 50864348228 job 156994262870 success; 617 frames, 20.566984s video / 20.563084s audio, 1080p30, 1274405 bytes; SHA256 7d5c449875da44a0508ae8500f494cf8201d766dfcf9879c91b876a4226c9899.
 - Five mouth poses rendered; eSpeak IPA uniform cue allocation with RMS gating, not forced alignment. Next S37c: improve timing and expression; visual acceptance pending.
+
+
+## SVG track: accepted PR #39 (S37c)
+- Merge 0eb262d5c5787d5c9a15e805661fa4d446d51cfd; CI 50948728654 job 157282542022 success; 625 frames, 20.833333s video / 20.806893424s audio, 1080p30 H264/AAC, 1253385 bytes; artifact 17500004876; SHA256 96237887a8856569e3afd9683eff8d16c3646359b835393be5e0963fcc2c5719.
+- Weighted IPA timing with RMS gating, not forced alignment. Brow ranges staff 3.5 / traveler 1.225 SVG units. Visual acceptance pending.
+- User-approved next direction: S42 lock stable check-in baseline, S43 extract shared characters, S44 decouple engine, S45 independent scene/version configuration, S46 boarding gate, S47 dual-scene regression. Preserve existing renderer and separate Blender track; defer 60fps.
