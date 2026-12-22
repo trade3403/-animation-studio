@@ -457,3 +457,11 @@ Start Daily English course data foundation. Do not build IELTS-only flows.
 ## SVG track: accepted PR #47 (S47)
 - Merge 301db9504385da96eca80516594d7f8c544f7535; CI 50974874011 job 157368841168 success. Batch check-in 624 frames / 20.8s / 1255448 bytes; boarding 565 frames / 18.833333s / 1831627 bytes; both 1080p30 H264/AAC. SHA256 check-in de2b6800a2e7974e2b65af0b86827285515d2a826adadde4ebb6d5a184aa5134; boarding 00543774b2c3a0ba635d398ec7101c6a02a0fca273e4d6001debcc0c2575cf98. Batch integrity and isolation regression passed.
 - Next S48a restaurant scene adapter, then hotel. Visual acceptance pending; sequential batch only.
+
+## SVG track: accepted PR #48 (S48a) — 2026-12-22
+- Tested implementation dfa55b7b002187e59cce10e5bf178e92ca02bb2a; squash merge a31f802ae5e49c29c9e35d39a4dba832e885b3c3; CI 50980271116, job 157386443016: success. All 14 unit tests, nine locked inputs, exact character reconstruction, full legacy render and three-scene batch passed.
+- Restaurant: 6 dialogue lines, 452 frames, 15.066984s, 1920x1080 at 30 fps, H.264/AAC, 1410539 bytes. SHA256 245a37895dec7cfee6cb9e52ff02f54bd2c16153881ed26dcad1a6f36dc030b8. Menu/serve/release/water-ready/bill-request phases: 220/48/10/52/122 frames. Max IK segment error 5.684341886080802e-14 SVG units, max palm step 14.134013882549414 SVG units/frame. Full decode and duration checks passed.
+- Batch check-in: 604 frames, 20.133333s, 1274810 bytes, SHA256 ba958865a068a58cbe81a1172049c67b7d96a99f32d2140f564fd3aac43437ef; boarding: 565 frames, 18.833333s, 1825173 bytes, SHA256 48f88ea1dfa6941408999e5a0ff07a6e76c9fcf33abbda9edf955411c0bed54c. All outputs independently verified.
+- [Restaurant artifact](https://github.com/trade3403/-animation-studio/actions/runs/50980271116/artifacts/17515348221): MP4, report, motion states, bilingual subtitles and 27 review frames. Render: `python scripts/render_restaurant.py --scene restaurant-ordering --scene-version v1 --locale zh-CN`. Output: `artifacts-restaurant-ordering/`.
+- Visual and voice acceptance pending; stylized standing dialogue, menu grip and water placement, bill request only; no physical simulation or forced alignment.
+- Next S48b: hotel check-in adapter with existing A1 lesson, receptionist/guest mapping and ID presentation/return. S48c: four-scene production regression. Keep locked legacy inputs and Blender track separate.
