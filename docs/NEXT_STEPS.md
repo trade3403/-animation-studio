@@ -465,3 +465,9 @@ Start Daily English course data foundation. Do not build IELTS-only flows.
 - [Restaurant artifact](https://github.com/trade3403/-animation-studio/actions/runs/50980271116/artifacts/17515348221): MP4, report, motion states, bilingual subtitles and 27 review frames. Render: `python scripts/render_restaurant.py --scene restaurant-ordering --scene-version v1 --locale zh-CN`. Output: `artifacts-restaurant-ordering/`.
 - Visual and voice acceptance pending; stylized standing dialogue, menu grip and water placement, bill request only; no physical simulation or forced alignment.
 - Next S48b: hotel check-in adapter with existing A1 lesson, receptionist/guest mapping and ID presentation/return. S48c: four-scene production regression. Keep locked legacy inputs and Blender track separate.
+
+
+## SVG track: accepted PR #49 (S48b)
+- Tested bbcb1484b44657e6c43ec227f40eae840dd871ec; merge b70feed6e5feee9cd228104f7165dd12ca55b2d6; CI 50990926012 job 157421057652 success. Four scene renders passed: check-in 607 frames, boarding 567, restaurant 459, hotel 488.
+- Hotel 16.266984s, 1080p30 H264/AAC, 1127531 bytes, SHA256 a6829ff7b1a21d89c1a02b609a9ae8e5257b084dd02efe90941e71673fdb0ad2; six subtitle cues, 24 review frames, artifact 17518956861. ID remains guest-owned; room key placement stylized. Visual/voice acceptance pending.
+- Next S48c independent production output verification and negative tests; preserve locked baseline and Blender track.
