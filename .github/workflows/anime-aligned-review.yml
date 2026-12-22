@@ -1,0 +1,59 @@
+name: V28 aligned dialogue review
+on:
+  push:
+    branches: ['feat/v28-anime-render-engine']
+    paths: ['.github/workflows/anime-aligned-review.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: v28-pair-preview
+          run-id: 50957993120
+          github-token: ${{ github.token }}
+          path: pair
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg fonts-noto-cjk
+      - name: Verify source and generate bilingual subtitles
+        run: |
+          echo 'ddf2449a9846d8bd384c37bc824544e0301fc780c09a5ac042e0be730970026b  pair/pair.mp4' | sha256sum -c -
+          mkdir -p review
+          python - <<'PY'
+          import json,pathlib
+          t=json.load(open('pair/speech.json'))
+          a=json.load(open('pair/alignment.json'))
+          assert a['alignment_method']=='forced_alignment'
+          assert len(t['lines'])==len(a['characters'])==2
+          def stamp(s):
+              ms=round(s*1000)
+              return f'{ms//3600000:02}:{ms//60000%60:02}:{ms//1000%60:02},{ms%1000:03}'
+          lines=[]
+          for i,(line,zh) in enumerate(zip(t['lines'],['请出示您的护照。','当然，给您。']),1):
+              assert 0<=line['start']<line['end']<=5
+              lines.append(f"{i}\n{stamp(line['start'])} --> {stamp(line['end'])}\n{line['text']}\n{zh}\n")
+          pathlib.Path('review/dialogue.srt').write_text('\n'.join(lines),encoding='utf-8')
+          PY
+      - name: Render review video and contact sheet
+        run: |
+          ffmpeg -v error -i pair/pair.mp4 -vf "subtitles=review/dialogue.srt:force_style='FontName=Noto Sans CJK SC,FontSize=20,Outline=2,MarginV=16'" -c:v libx264 -crf 18 -c:a copy -movflags +faststart review/dialogue.mp4
+          ffmpeg -v error -i review/dialogue.mp4 -vf "fps=2,scale=640:360,tile=2x5" -frames:v 1 review/contact-sheet.png
+          ffprobe -v error -count_frames -show_streams -show_format -of json review/dialogue.mp4 > review/probe.json
+          python - <<'PY'
+          import json
+          p=json.load(open('review/probe.json'))
+          v,a=p['streams']
+          assert v['nb_read_frames']=='150' and v['avg_frame_rate']=='30/1'
+          assert (v['width'],v['height'])==(1280,720)
+          assert a['codec_type']=='audio'
+          assert abs(float(p['format']['duration'])-5)<.1
+          PY
+          cp pair/{alignment,tracks,speech,visemes}.json review/
+          sha256sum review/dialogue.mp4 review/contact-sheet.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v28-aligned-dialogue-review
+          path: review/
+          if-no-files-found: error
