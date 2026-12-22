@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "scene_id": "hotel-checkin",
+  "version": "v1",
+  "character_version": "v1",
+  "background": "assets/scenes/hotel-svg-v1.svg",
+  "lesson": "lessons/daily-english/hotel-check-in-a1-001.json",
+  "action_profile": "hotel-v1",
+  "output": "artifacts-hotel-checkin"
+}
