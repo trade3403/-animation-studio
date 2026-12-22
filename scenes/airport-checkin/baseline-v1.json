@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "scene_id": "airport-checkin",
+  "version": "1.0.0",
+  "source_commit": "0eb262d5c5787d5c9a15e805661fa4d446d51cfd",
+  "ci_run": 50948728654,
+  "artifact_id": 17500004876,
+  "git_blobs": {
+    "scripts/render_daily_english_camera.py": "7212f308776a2a7be8c1ae0021e3a38243b3f7e8",
+    "scripts/build_passport_handoff.py": "993157de0b0fc64556fc32e88e7a23ae07607a05",
+    "scripts/build_expressive_cues.py": "eded21513f396b39e61efa5f7e02a519632eabe8",
+    "scripts/build_mouth_envelope.py": "2455d6a1606bd85bec4cee21e2cfc0c7d7db5ad2",
+    "scripts/build_arm_gesture_cues.py": "f90234dd050746376b1b67a939c3e3b2901ad825",
+    "scripts/build_speaker_cues.py": "b09b5fe1335c3c1113b817c96669ff50b3c8e81c",
+    "scripts/render_lesson_audio.py": "bc549e998f5782e3dc461a24a66f1b2d841b6d90",
+    "lessons/daily-english/airport-check-in-a1-001.json": "a537d2680250f38496d1ae4726583d96db3ce9a9",
+    "assets/scenes/airport-svg-s35.svg": "2af748e0858c71159a75a6741c800e312d6392aa"
+  },
+  "render": {
+    "fps": 30,
+    "locale": "zh-CN",
+    "lesson": "lessons/daily-english/airport-check-in-a1-001.json",
+    "entrypoint": "scripts/render_daily_english_camera.py"
+  }
+}
