@@ -385,3 +385,8 @@ Daily English initial scope:
 ## V28 speech-driven mouth checkpoint
 - 238932970c36fbee7b13e1cf5ac04d23a7e2dee2: CI 50944992924 job 157270158243 success; artifact 17499927022; CI MP4 SHA256 571b88e713108d34e1ca797a9b73a6642997e7546f38e2820506ea4865324fe6. PCM amplitude baseline and AAC verified; visual review pending.
 - Next: offline forced alignment and phoneme-to-viseme mapping. Do not label amplitude or uniform text timing as phoneme alignment.
+
+
+## V28 phoneme conversion regression
+- 027819df64a8f339fae956a9db431dd9543002f0: generic character import CI 50947750381 success; no dedicated phoneme alignment coverage yet.
+- Next: offline acoustic forced alignment with actual WAV and transcript, then viseme integration.
