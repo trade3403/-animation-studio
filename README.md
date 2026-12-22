@@ -304,3 +304,8 @@ Daily English initial scope:
 - Merge 0eb262d5c5787d5c9a15e805661fa4d446d51cfd; CI 50948728654 job 157282542022 success; 625 frames, 20.833333s video / 20.806893424s audio, 1080p30 H264/AAC, 1253385 bytes; artifact 17500004876; SHA256 96237887a8856569e3afd9683eff8d16c3646359b835393be5e0963fcc2c5719.
 - Weighted IPA timing with RMS gating, not forced alignment. Brow ranges staff 3.5 / traveler 1.225 SVG units. Visual acceptance pending.
 - User-approved next direction: S42 lock stable check-in baseline, S43 extract shared characters, S44 decouple engine, S45 independent scene/version configuration, S46 boarding gate, S47 dual-scene regression. Preserve existing renderer and separate Blender track; defer 60fps.
+
+
+## SVG track: accepted PR #40 (S42)
+- Merge f21f8cea8ed6226f01b28803e7a35d3f3f7a0071; CI 50953363586 job 157297965313 success; 9 locked source blobs passed; 618 frames, 20.6s, 1080p30, 1281568 bytes; SHA256 f10c5bacb7eb3e446dc91917ef3ec62d785b106b13ded025798a8096a24c700a.
+- Strict baseline lock preserves existing source, not bit-identical stochastic audio. Next S43: extract versioned character assets and verify reconstruction; retain legacy renderer.
