@@ -17,6 +17,8 @@ on:
       - 'scripts/verify_checkin_baseline.py'
       - 'scripts/verify_character_assets.py'
       - 'scripts/render_composed_checkin.py'
+      - 'scripts/scene_config.py'
+      - 'scripts/test_scene_config.py'
       - 'scripts/speech_runtime.py'
       - 'scripts/character_motion.py'
       - 'scripts/test_character_motion.py'
@@ -40,6 +42,8 @@ on:
       - 'scripts/verify_checkin_baseline.py'
       - 'scripts/verify_character_assets.py'
       - 'scripts/render_composed_checkin.py'
+      - 'scripts/scene_config.py'
+      - 'scripts/test_scene_config.py'
       - 'scripts/speech_runtime.py'
       - 'scripts/character_motion.py'
       - 'scripts/test_character_motion.py'
@@ -70,6 +74,8 @@ jobs:
             curl --fail --location --retry 3 "$base/en_US-$voice-medium.onnx" -o "models/en_US-$voice-medium.onnx"
             curl --fail --location --retry 3 "$base/en_US-$voice-medium.onnx.json" -o "models/en_US-$voice-medium.onnx.json"
           done
+      - name: Test scene configuration
+        run: python scripts/test_scene_config.py
       - name: Test shared speech runtime
         run: python scripts/test_speech_runtime.py
       - name: Test shared character motion
@@ -89,7 +95,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
       - name: Render composed check-in video
-        run: python scripts/render_composed_checkin.py --locale zh-CN --character-version v1
+        run: python scripts/render_composed_checkin.py --scene airport-checkin --scene-version v1 --locale zh-CN
       - uses: actions/upload-artifact@v4
         with:
           name: daily-english-airport-composed-v1

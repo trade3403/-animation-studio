@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "scene_id": "airport-checkin",
+  "version": "v1",
+  "character_version": "v1",
+  "background": "assets/scenes/airport-svg-s35.svg",
+  "lesson": "lessons/daily-english/airport-check-in-a1-001.json",
+  "action_profile": "checkin-v1",
+  "output": "artifacts-camera-composed"
+}
