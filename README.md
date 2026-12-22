@@ -324,3 +324,8 @@ Daily English initial scope:
 ## SVG track: accepted PR #43 (S44b)
 - Merge bd99600850173551eeb3b64ac80f0e583a98d2e3; CI 50961694131 job 157325414342 success; 2 speech runtime tests, 9 locked inputs, 2 exact character reconstruction checks and full dual render passed. Composed 608 frames, 20.266984s, 1080p30, SHA256 8f52a4ba9aa8d75011226ca9a3df34cdd54aa417567a885c572ee1819d4cacf2.
 - Next S44c extract reusable facial and breathing animation; airport prop logic remains separate. Visual acceptance pending.
+
+
+## SVG track: accepted PR #44 (S44c)
+- Merge 527a973256afef4f96a517513982e94362d61f2d; CI 50965750919 job 157338848997 success; nine locked inputs and exact character reconstruction passed; composed 615 frames, 20.5s, 1080p30, SHA256 de2934b4bb43f432c12b8762a9aeb3521049b1c068ba4fdc1add0472af18ecc2.
+- Shared facial and breathing runtime integrated; next S45 versioned scene configuration and isolated output. Airport arm/prop timeline remains specialized. Visual acceptance pending.
