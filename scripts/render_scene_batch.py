@@ -10,6 +10,7 @@ from scene_config import ROOT, load_scene
 RENDERERS = {
     "airport-checkin": ("render_composed_checkin.py", "daily-english-airport-camera.mp4"),
     "airport-boarding": ("render_airport_boarding.py", "daily-english-airport-boarding.mp4"),
+    "hotel-checkin": ("render_hotel.py", "daily-english-hotel-checkin.mp4"),
     "restaurant-ordering": ("render_restaurant.py", "daily-english-restaurant-ordering.mp4"),
 }
 
