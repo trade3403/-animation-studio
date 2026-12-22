@@ -380,3 +380,8 @@ Daily English initial scope:
 ## V28 vowel calibration checkpoint
 - ff997eaaab42a9e570498c9386a85daa35f247cc: pair CI 50936042135 job 157240072749 and fixture 50936042177 success. A/I/U/E/O female targets 29–33, male 28–32. CI MP4 SHA256 e301eddfe04fe8512507f1ce6f4cd841be6d8c0cc5180b3a7efe9fa0972a6ebb. Calibration only, visual acceptance pending.
 - Next: speech PCM driven mouth opening baseline, then phoneme alignment.
+
+
+## V28 speech-driven mouth checkpoint
+- 238932970c36fbee7b13e1cf5ac04d23a7e2dee2: CI 50944992924 job 157270158243 success; artifact 17499927022; CI MP4 SHA256 571b88e713108d34e1ca797a9b73a6642997e7546f38e2820506ea4865324fe6. PCM amplitude baseline and AAC verified; visual review pending.
+- Next: offline forced alignment and phoneme-to-viseme mapping. Do not label amplitude or uniform text timing as phoneme alignment.
