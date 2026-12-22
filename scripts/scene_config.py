@@ -4,10 +4,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = {(name,"v1"): f"scenes/{name}/scene-v1.json"
-            for name in ("airport-checkin", "airport-boarding", "restaurant-ordering")}
+            for name in ("airport-checkin", "airport-boarding", "restaurant-ordering", "hotel-checkin")}
 PROFILES = {"airport-checkin": ("checkin-v1", "artifacts-camera-composed"),
             "airport-boarding": ("boarding-v1", "artifacts-airport-boarding"),
-            "restaurant-ordering": ("restaurant-v1", "artifacts-restaurant-ordering")}
+            "restaurant-ordering": ("restaurant-v1", "artifacts-restaurant-ordering"),
+            "hotel-checkin": ("hotel-v1", "artifacts-hotel-checkin")}
 
 def load_scene(scene_id, version, root=ROOT):
     key=(scene_id,version)
