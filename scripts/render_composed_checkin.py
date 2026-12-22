@@ -3,15 +3,23 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 import cairosvg
 from verify_character_assets import compose, canonical, ROOT
+from scene_config import load_scene
 p=argparse.ArgumentParser()
-p.add_argument("--lesson",default="lessons/daily-english/airport-check-in-a1-001.json")
+p.add_argument("--lesson",default=None)
+p.add_argument("--scene",default="airport-checkin")
+p.add_argument("--scene-version",default="v1")
 p.add_argument("--locale",default="zh-CN")
 p.add_argument("--fps",type=int,choices=[25,30,60],default=30)
-p.add_argument('--character-version', choices=['v1'], default='v1')
+p.add_argument('--character-version', choices=['v1'], default=None)
 a=p.parse_args()
-if Path(a.lesson).resolve() != (ROOT / 'lessons/daily-english/airport-check-in-a1-001.json').resolve():
- raise SystemExit('Composed renderer currently supports check-in only')
-out=Path("artifacts-camera-composed");frames=out/"frames";frames.mkdir(parents=True,exist_ok=True)
+cfg=load_scene(a.scene,a.scene_version)
+if a.lesson is not None and Path(a.lesson).resolve() != (ROOT / cfg["lesson"]).resolve():
+ raise SystemExit("lesson does not match scene manifest")
+if a.character_version is not None and a.character_version != cfg["character_version"]:
+ raise SystemExit("character version does not match scene manifest")
+a.lesson=cfg["lesson"]
+a.character_version=cfg["character_version"]
+out=Path(cfg["output"]);frames=out/"frames";frames.mkdir(parents=True,exist_ok=True)
 subprocess.run(["python","scripts/render_lesson_audio.py","--lesson",a.lesson,"--locale",a.locale,"--out",str(out/"audio")],check=True)
 subprocess.run(["python","scripts/build_speaker_cues.py",a.lesson,str(out/"audio/subtitles.srt"),str(out/"speaker-cues.json")],check=True)
 subprocess.run(["python","scripts/build_arm_gesture_cues.py","--cues",str(out/"speaker-cues.json"),"--out",str(out/"arm-cues.json")],check=True)
@@ -21,7 +29,7 @@ subprocess.run(["python","scripts/build_mouth_envelope.py","--audio",str(out/"au
 expressive=json.loads((out/"expressive.json").read_text())["events"]
 mouth=json.loads((out/"mouth.json").read_text())["frames"]
 states=json.loads((out/"passport-states.json").read_text())["frames"]
-tree=ET.parse(ROOT / "assets/scenes/airport-svg-s35.svg")
+tree=ET.parse(ROOT / cfg["background"])
 original=tree.getroot()
 assets={role:ET.parse(ROOT / "assets/characters" / a.character_version / f"{role}.svg").getroot() for role in ("traveler","staff")}
 root=compose(original,assets)
@@ -277,6 +285,8 @@ assert boarding_review and all((review/f"frame-{i:06}.png").is_file() for i in b
 assert sum(mouth_shapes.values())==2*total and mouth_shapes["closed"]>0 and sum(mouth_shapes[k]>0 for k in ("small","wide","round"))>=2
 assert all(len(v)==total and max(v)>0 and all(0<=x<=3.5 for x in v) for v in expression_tracks.values())
 report={"expression_brow_range":{k:max(v)-min(v) for k,v in expression_tracks.items()},"mouth_shape_frames":mouth_shapes,"mouth_method":"weighted IPA cue allocation with RMS gating; not forced alignment","boarding_phase_frames":{p:boarding_phases.count(p) for p in phase_rank},"boarding_review_frames":len(boarding_review),"environment_layer_ranges":layer_ranges,"breathing_range_svg_units":body_ranges,"far_layer_offset_range":max(parallax_samples)-min(parallax_samples),"far_layer_relative_camera_motion":.28,"boarding_contact_max_error":max(boarding_errors),"boarding_pass_visible_frames":boarding_frames,"transfer_review_frames":len(transfer_review),"max_arm_segment_error":max(reach_errors),"max_palm_step_svg_units":max_steps,"traveler_contact_frames":len(traveler_errors),"traveler_anchor_error_max":max(traveler_errors),"staff_contact_frames":len(contact_errors),"staff_anchor_error_max":max(contact_errors),"camera_pan_range":max(camera_samples)-min(camera_samples),"review_keyframes":len(review_indices),"animation_frame_counts":counts,"frames":total,"traveler_grip_frames":sum(x[2] in ("traveler","in_transfer") for x in positions),"staff_grip_frames":sum(x[2] in ("staff","in_transfer") for x in positions),"handoff_frames":sum(x[2]=="in_transfer" for x in positions),"audio_duration_seconds":audio_duration,"duration_seconds":float(probe["format"]["duration"]),"resolution":"1920x1080","fps":fps,"video_codec":"h264","audio_codec":"aac","bytes":video.stat().st_size,"sha256":hashlib.sha256(video.read_bytes()).hexdigest(),"status":"passed","limitations":["Stylized finger-line grip overlays, not anatomical finger articulation or physical contact simulation. Visual review pending."]}
+report["scene_id"]=a.scene
+report["scene_version"]=a.scene_version
 report["character_version"]=a.character_version
 report["character_source"]="independent SVG assets"
 (out/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2));print(json.dumps(report,ensure_ascii=False))
