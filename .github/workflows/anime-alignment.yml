@@ -1,0 +1,46 @@
+name: V28 phoneme alignment
+on:
+  push:
+    branches: ['feat/v28-anime-render-engine']
+    paths: ['scripts/anime/align_speech.py','scripts/anime/phoneme_visemes.py','.github/workflows/anime-alignment.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  align:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: v28-offline-dialogue
+          run-id: 50921828489
+          github-token: ${{ github.token }}
+          path: speech
+      - run: |
+          python -m venv /tmp/align
+          /tmp/align/bin/pip install pocketsphinx==5.0.4
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          /tmp/align/bin/python scripts/anime/align_speech.py speech artifacts-alignment
+          /tmp/align/bin/python scripts/anime/phoneme_visemes.py artifacts-alignment/alignment.json artifacts-alignment/tracks.json
+      - name: Verify tracks
+        run: |
+          python - <<'PY'
+          import json
+          a=json.load(open('artifacts-alignment/alignment.json'))
+          t=json.load(open('artifacts-alignment/tracks.json'))
+          assert [c['role'] for c in a['characters']]==['female','male']
+          assert len(t['tracks'])==2
+          for c,frames in zip(a['characters'],t['tracks']):
+              assert len(frames)==150
+              assert len({p['phone'] for p in c['phones']})>=4
+              assert all(0<=sum(f.values())<=1.000001 for f in frames)
+              assert sum(any(v>0 for v in f.values()) for f in frames)>5
+              print(c)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v28-phoneme-alignment
+          path: artifacts-alignment/
+          if-no-files-found: error
