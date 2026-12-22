@@ -19,6 +19,11 @@ on:
       - 'assets/scenes/restaurant-svg-v1.svg'
       - 'scripts/restaurant_motion.py'
       - 'scripts/render_restaurant.py'
+      - 'scripts/render_hotel.py'
+      - 'scripts/hotel_motion.py'
+      - 'scripts/test_hotel.py'
+      - 'scenes/hotel-checkin/**'
+      - 'assets/scenes/hotel-svg-v1.svg'
       - 'scripts/test_restaurant.py'
       - 'scripts/render_airport_boarding.py'
       - 'scripts/boarding_motion.py'
@@ -55,6 +60,11 @@ on:
       - 'assets/scenes/restaurant-svg-v1.svg'
       - 'scripts/restaurant_motion.py'
       - 'scripts/render_restaurant.py'
+      - 'scripts/render_hotel.py'
+      - 'scripts/hotel_motion.py'
+      - 'scripts/test_hotel.py'
+      - 'scenes/hotel-checkin/**'
+      - 'assets/scenes/hotel-svg-v1.svg'
       - 'scripts/test_restaurant.py'
       - 'scripts/render_airport_boarding.py'
       - 'scripts/boarding_motion.py'
@@ -102,6 +112,8 @@ jobs:
         run: python scripts/test_boarding.py
       - name: Test restaurant scene adapter
         run: python scripts/test_restaurant.py
+      - name: Test hotel scene adapter
+        run: python scripts/test_hotel.py
       - name: Test shared speech runtime
         run: python scripts/test_speech_runtime.py
       - name: Test shared character motion
@@ -161,3 +173,13 @@ jobs:
             artifacts-restaurant-ordering/review/*.png
           if-no-files-found: error
           retention-days: 7
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daily-english-hotel-checkin-v1
+          path: |
+            artifacts-hotel-checkin/*.mp4
+            artifacts-hotel-checkin/*.json
+            artifacts-hotel-checkin/audio/subtitles.srt
+            artifacts-hotel-checkin/review/*.png
+          if-no-files-found: error
