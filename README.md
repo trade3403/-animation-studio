@@ -405,3 +405,8 @@ Daily English initial scope:
 ## V28 aligned review checkpoint
 - a395e0295025f41aeba6504e3afb9f374af138e8: CI 50962244178 job 157327241907 success; artifact 17506482928. Independently downloaded and verified MP4 SHA256 7dc84622104e3fc39e2ad0db48eeac265d327619866239f0c6da57272acca16b and contact sheet hash; ffprobe 150 frames, 1280x720, 30 FPS, 5 seconds, H264/AAC. Contact sheet shows no white helper sphere, readable bilingual captions, stiff full-body poses and small faces; wardrobe unsuitable for airport staff. Visual acceptance remains false.
 - Next: waist-up two-shot framing to review facial animation, then scene and wardrobe.
+
+
+## V28 conversation camera checkpoint
+- ca9f0a9aa6f2f262eca193984fe0cb3ba29aba1c: pair CI 50966477785 job 157341246047 and fixture 50966477755 success; artifact 17509310960; CI MP4 SHA256 384c4310890fc56ec1d4373a88789ad8b8d6bbf28ab36285fbcb154cae4885c5. Upper-body camera candidate; independent visual review pending.
+- Next: airport check-in environment blockout, preserve character and speech regression; not final artwork.
