@@ -314,3 +314,8 @@ Daily English initial scope:
 ## SVG track: accepted PR #41 (S43)
 - Merge 60cc6598e88f32fd6aeb3beb6c8d25a0d7716b1d; CI 50954338361 job 157301242638 success; 9 locked inputs, 2 character assets, exact canonical scene and 1080p PNG reconstruction passed. Legacy render 614 frames, 20.466984s, 1080p30, 1270941 bytes; SHA256 993ffc2119bb75c93fa40a4d10bc64beb69e1490631ba447465bd4cc7560bd00.
 - Next S44: integrate versioned character composition into separate renderer entrypoint while retaining locked legacy renderer. Embedded props and placement still legacy; general scene actions pending.
+
+
+## SVG track: accepted PR #42 (S44a)
+- Merge 5c3f584ed16ac0fcf65d3c3f928e6323bfc5103a; CI 50954934878 job 157303182356 success. Legacy 608 frames / 20.266984s; composed v1 611 frames / 20.366984s, both 1080p30. Composed SHA256 24ad16e1896fc88eb17d7553edca07c782bbeb751b0003ac08549819d6668377. Nine locked inputs and exact static reconstruction passed.
+- Next S44b extract shared speech/animation runtime from composed renderer; keep legacy locked. Audio generated independently, not bit-identical. Visual review pending.
